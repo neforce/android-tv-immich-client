@@ -15,6 +15,7 @@ import androidx.compose.runtime.setValue
 import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
 import com.google.zxing.qrcode.QRCodeWriter
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -56,7 +57,7 @@ object Koppel {
     sealed class Stand {
         data object Wacht : Stand()
         class Bezig(val stap: Tekst) : Stand()
-        class Klaar(val naam: String, val server: String, val waarschuwing: Tekst?) : Stand()
+        class Klaar(val naam: String, val server: String, val waarschuwingen: List<Tekst>) : Stand()
         class Fout(val melding: Tekst) : Stand()
     }
 
@@ -71,6 +72,9 @@ object Koppel {
     private var code = ""
     private var test = false
     private var app: Context? = null
+    private val verbindingen = java.util.concurrent.Semaphore(4)
+    /** Er loopt een koppelpoging (telefoon of tv): nooit twee tegelijk, anders twee sleutels in Immich. */
+    private val bezig = java.util.concurrent.atomic.AtomicBoolean(false)
 
     /** Losse client zonder sleutel-interceptor: korte timeouts, want elke stap wordt aan de telefoon gemeld. */
     private val kaal = OkHttpClient.Builder().connectTimeout(6, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS).build()
@@ -87,6 +91,7 @@ object Koppel {
         val ip = eigenIp()
         val ss = POORTEN.firstNotNullOfOrNull { p -> runCatching { ServerSocket(p) }.getOrNull() }
         if (ip == null || ss == null) {
+            ss?.let { runCatching { it.close() } }
             Log.w(TAG, "koppelen: geen netwerk ($ip) of geen vrije poort")
             url = null
             stand = Stand.Fout(Tekst(if (ip == null) R.string.fout_geen_netwerk else R.string.fout_geen_poort))
@@ -94,12 +99,16 @@ object Koppel {
         }
         server = ss
         url = "http://$ip:${ss.localPort}/$code"
-        Log.i(TAG, "koppelen: wacht op $url")
+        Log.i(TAG, "koppelen: wacht op poort ${ss.localPort}") // de code zelf niet in de log
         thread(name = "Koppel", isDaemon = true) {
             while (true) {
                 val s = runCatching { ss.accept() }.getOrNull() ?: break // gesloten door stop()
-                runCatching { behandel(s) }.onFailure { e -> Log.w(TAG, "koppelen: verzoek", e) }
-                runCatching { s.close() }
+                // elke verbinding een eigen thread (een trage client blokkeert de rest niet), hooguit 4 tegelijk
+                if (!verbindingen.tryAcquire()) { runCatching { s.close() }; continue }
+                thread(name = "KoppelVerzoek", isDaemon = true) {
+                    try { runCatching { behandel(s) }.onFailure { e -> Log.w(TAG, "koppelen: verzoek", e) } }
+                    finally { runCatching { s.close() }; verbindingen.release() }
+                }
             }
             Log.i(TAG, "koppelen: servertje gestopt")
         }
@@ -113,27 +122,34 @@ object Koppel {
 
     private fun behandel(s: Socket) {
         s.soTimeout = 10_000
+        // totale deadline voor het inlezen (soTimeout geldt per read: een byte per 9 s zou anders eindeloos duren)
+        val tot = System.nanoTime() + 15_000_000_000L
         // alleen het eigen netwerk (de code beschermt al; dit is een extra slot)
         val adres = s.inetAddress
         if (!(adres.isSiteLocalAddress || adres.isLinkLocalAddress || adres.isLoopbackAddress)) { antwoord(s.getOutputStream(), 403, "text/plain", Taal.s(R.string.geen_toegang)); return }
         val invoer = s.getInputStream().buffered()
         val uit = s.getOutputStream()
-        val eerste = leesRegel(invoer) ?: return
+        val eerste = leesRegel(invoer, tot) ?: return
         val delen = eerste.split(' ')
         if (delen.size < 2) return
         val methode = delen[0]
         val pad = delen[1].substringBefore('?').trimEnd('/')
         var lengte = 0
         var acceptLanguage: String? = null
+        var kopregels = 0
         while (true) {
-            val regel = leesRegel(invoer) ?: break
+            val regel = leesRegel(invoer, tot) ?: return
             if (regel.isEmpty()) break
+            if (++kopregels > 64) return
             if (regel.startsWith("Content-Length:", ignoreCase = true)) lengte = regel.substringAfter(':').trim().toIntOrNull() ?: 0
             if (regel.startsWith("Accept-Language:", ignoreCase = true)) acceptLanguage = regel.substringAfter(':').trim()
         }
-        val body = ByteArray(lengte.coerceAtMost(64 * 1024))
+        val body = ByteArray(lengte.coerceIn(0, 64 * 1024))
         var gelezen = 0
-        while (gelezen < body.size) { val n = invoer.read(body, gelezen, body.size - gelezen); if (n < 0) break; gelezen += n }
+        while (gelezen < body.size) {
+            if (System.nanoTime() > tot) return
+            val n = invoer.read(body, gelezen, body.size - gelezen); if (n < 0) break; gelezen += n
+        }
         // taal van de telefoon (als die ondersteund wordt), anders die van de app
         val taal = Taal.uitAcceptLanguage(acceptLanguage)
         val res = Taal.resources(taal)
@@ -158,9 +174,10 @@ object Koppel {
         uit.flush()
     }
 
-    private fun leesRegel(invoer: InputStream): String? {
+    private fun leesRegel(invoer: InputStream, tot: Long): String? {
         val sb = StringBuilder()
         while (true) {
+            if (System.nanoTime() > tot) return null
             val c = invoer.read()
             if (c < 0) return if (sb.isEmpty()) null else sb.toString()
             if (c == '\n'.code) return sb.toString().trimEnd('\r')
@@ -190,7 +207,9 @@ object Koppel {
     /** "192.168.1.10:2283/" → "http://192.168.1.10:2283"; "https://photos.example.com/api" → "https://photos.example.com" */
     fun normaliseer(adres: String): String {
         var a = adres.trim().trimEnd('/')
-        if (!a.startsWith("http://") && !a.startsWith("https://")) a = "http://$a"
+        if (a.startsWith("http://", ignoreCase = true)) a = "http://" + a.substring(7)
+        else if (a.startsWith("https://", ignoreCase = true)) a = "https://" + a.substring(8)
+        else a = "http://$a"
         if (a.endsWith("/api")) a = a.removeSuffix("/api")
         return a.trimEnd('/')
     }
@@ -205,48 +224,111 @@ object Koppel {
         val email = json.optString("email").trim()
         val ww = json.optString("wachtwoord")
         if (serverIn.isEmpty()) return fout(Tekst(R.string.fout_vul_adres), res)
-        val basis = normaliseer(serverIn)
+        if (sleutelIn.isEmpty() && (email.isEmpty() || ww.isEmpty())) return fout(Tekst(R.string.fout_vul_email), res)
+        // één poging tegelijk (telefoon en tv kunnen allebei indienen); de lopende stand niet overschrijven
+        if (!bezig.compareAndSet(false, true)) return JSONObject().put("ok", false).put("titel", res.getString(R.string.koppel_mislukt)).put("melding", res.getString(R.string.koppel_al_bezig))
         return try {
-            val waarschuwing = controleerServer(basis)
+            val (basis, versie) = kiesServer(serverIn)
+            val waarschuwingen = listOfNotNull(versie).toMutableList()
+            if (basis.startsWith("http://") && !prive(basis.toHttpUrl().host)) {
+                // wachtwoord nooit onversleuteld over het internet; een sleutel mag (met waarschuwing): die gaat bij
+                // http sowieso bij elk verzoek mee, dat is de keuze van de gebruiker
+                if (sleutelIn.isEmpty()) throw KoppelFout(Tekst(R.string.fout_http_publiek, basis.toHttpUrl().host))
+                waarschuwingen += Tekst(R.string.waarschuwing_http, basis.toHttpUrl().host)
+            }
             val (sleutel, naam) = if (sleutelIn.isNotEmpty()) {
                 zetStand(Stand.Bezig(Tekst(R.string.bezig_sleutel_rechten)))
                 sleutelIn to controleerRechten(basis, sleutelIn, res)
             } else {
-                if (email.isEmpty() || ww.isEmpty()) throw KoppelFout(Tekst(R.string.fout_vul_email))
                 maakSleutel(basis, email, ww)
             }
             Immich.zetSleutel(c, sleutel, null, basis)
             main.post { Immich.kiesAccount(c, null) }
             Log.i(TAG, "koppelen: gelukt met $basis" + if (test) " (test)" else "")
-            zetStand(Stand.Klaar(naam, basis, waarschuwing))
+            zetStand(Stand.Klaar(naam, basis, waarschuwingen))
             JSONObject().put("ok", true).put("titel", res.getString(R.string.klaar_titel))
-                .put("melding", res.getString(R.string.gekoppeld_melding, naam, basis) + (waarschuwing?.let { "\n\n${it.bij(res)}" } ?: ""))
+                .put("melding", res.getString(R.string.gekoppeld_melding, naam, basis) + waarschuwingen.joinToString("") { "\n\n${it.bij(res)}" })
         } catch (e: KoppelFout) {
             Log.i(TAG, "koppelen: ${e.message}")
             fout(e.tekst, res)
         } catch (e: Exception) {
             Log.w(TAG, "koppelen", e)
             fout(Tekst(R.string.er_ging_iets_mis, "${e.javaClass.simpleName} ${e.message.orEmpty()}".trim()), res)
+        } finally {
+            bezig.set(false)
         }
     }
+
+    /**
+     * Zonder http:// of https:// eerst https proberen, pas daarna http. Geeft (basis, versie-waarschuwing); de basis is het
+     * adres ná eventuele redirects van de ping (http → https), zodat inloggen en de sleutel meteen het goede adres gebruiken.
+     */
+    private fun kiesServer(invoer: String): Pair<String, Tekst?> {
+        val t = invoer.trim()
+        if (t.startsWith("http://", true) || t.startsWith("https://", true)) return controleerServer(normaliseer(t))
+        val http = normaliseer(t)
+        return try {
+            controleerServer("https://" + http.removePrefix("http://"))
+        } catch (e: KoppelFout) {
+            Log.i(TAG, "koppelen: https lukt niet (${e.message}), probeer http")
+            controleerServer(http)
+        }
+    }
+
+    /**
+     * Blijft het verkeer binnen het eigen netwerk? Privé-IP (ook CGNAT/Tailscale 100.64/10 en IPv6 ULA), loopback,
+     * naam zonder punt of met .local/.lan/…, of een naam die (via de eigen DNS) alleen naar zulke adressen wijst.
+     */
+    fun prive(host: String): Boolean {
+        val h = host.lowercase().trim('[', ']')
+        if (!h.contains('.') && !h.contains(':')) return true
+        if (listOf(".local", ".lan", ".home", ".internal", ".home.arpa", ".localdomain").any { h.endsWith(it) }) return true
+        val adressen = runCatching { java.net.InetAddress.getAllByName(h).toList() }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return false
+        return adressen.all { a ->
+            val b = a.address
+            a.isSiteLocalAddress || a.isLinkLocalAddress || a.isLoopbackAddress ||
+                (b.size == 4 && (b[0].toInt() and 0xff) == 100 && (b[1].toInt() and 0xc0) == 64) ||
+                (b.size == 16 && (b[0].toInt() and 0xfe) == 0xfc)
+        }
+    }
+
+    /**
+     * Inloggen op de tv zelf (zonder telefoon, issue #9: telefoon kan de tv niet bereiken, bijv. Android in een VM achter
+     * NAT, gastnetwerk/client-isolatie). Zelfde stappen als via de telefoon; voortgang en resultaat via [stand].
+     * Leeg [sleutel] = met e-mail + wachtwoord een nieuwe sleutel maken.
+     */
+    fun koppelHier(server: String, email: String, wachtwoord: String, sleutel: String) {
+        if (bezig.get() || stand is Stand.Bezig || stand is Stand.Klaar) return
+        val json = JSONObject().put("server", server).put("email", email).put("wachtwoord", wachtwoord).put("sleutel", sleutel)
+        thread(name = "KoppelHier", isDaemon = true) {
+            if (koppel(json, Taal.ctx.resources).optBoolean("ok")) stop()
+        }
+    }
+
+    val bezigOfKlaar get() = bezig.get() || stand is Stand.Bezig || stand is Stand.Klaar
+
+    /** Oude foutmelding (bijv. van een mislukte telefoonpoging) weghalen als je een ander scherm opent. */
+    fun wisFout() { if (stand is Stand.Fout && url != null) stand = Stand.Wacht }
 
     private fun fout(melding: Tekst, res: Resources): JSONObject {
         zetStand(Stand.Fout(melding))
         return JSONObject().put("ok", false).put("titel", res.getString(R.string.koppel_mislukt)).put("melding", melding.bij(res))
     }
 
-    private fun verzoek(url: String, bearer: String? = null, sleutel: String? = null, body: JSONObject? = null): Request =
+    private fun verzoek(url: String, bearer: String? = null, sleutel: String? = null, body: JSONObject? = null, wis: Boolean = false): Request =
         Request.Builder().url(url).apply {
             header("Accept", "application/json")
             bearer?.let { header("Authorization", "Bearer $it") }
             sleutel?.let { header("x-api-key", it) }
             if (body != null) post(body.toString().toRequestBody("application/json".toMediaType()))
+            if (wis) delete()
         }.build()
 
-    private class Antwoord(val code: Int, val body: String)
+    /** [url] = het adres na eventuele redirects. */
+    private class Antwoord(val code: Int, val body: String, val url: okhttp3.HttpUrl)
 
     private fun roep(req: Request): Antwoord = try {
-        kaal.newCall(req).execute().use { Antwoord(it.code, it.body?.string().orEmpty()) }
+        kaal.newCall(req).execute().use { Antwoord(it.code, it.body?.string().orEmpty(), it.request.url) }
     } catch (e: javax.net.ssl.SSLException) {
         throw KoppelFout(Tekst(R.string.fout_ssl, req.url.host))
     } catch (e: java.net.UnknownHostException) {
@@ -255,10 +337,11 @@ object Koppel {
         throw KoppelFout(Tekst(R.string.fout_verbinding, req.url.host, req.url.port))
     }
 
-    /** Ping + versie. Geeft een waarschuwing terug (of null) als de server ouder is dan waarmee de app getest is. */
-    private fun controleerServer(basis: String): Tekst? {
-        zetStand(Stand.Bezig(Tekst(R.string.bezig_server, basis)))
-        val ping = roep(verzoek("$basis/api/server/ping"))
+    /** Ping + versie. Geeft (basis na redirects, waarschuwing of null als de server ouder is dan waarmee de app getest is). */
+    private fun controleerServer(gevraagd: String): Pair<String, Tekst?> {
+        zetStand(Stand.Bezig(Tekst(R.string.bezig_server, gevraagd)))
+        val ping = roep(verzoek("$gevraagd/api/server/ping"))
+        val basis = ping.url.toString().let { u -> if (u.endsWith("/api/server/ping")) u.removeSuffix("/api/server/ping") else gevraagd }
         val pong = runCatching { JSONObject(ping.body).optString("res") }.getOrNull()
         if (ping.code != 200 || pong != "pong") throw KoppelFout(
             if (ping.code == 200) Tekst(R.string.fout_geen_pong, basis) else Tekst(R.string.fout_geen_immich, basis, ping.code)
@@ -269,7 +352,8 @@ object Koppel {
         Log.i(TAG, "koppelen: Immich $versie op $basis")
         // De app gebruikt de kolom-tijdlijn (/timeline/bucket) en /memories zoals in Immich 2 en 3; getest met 3.3.
         if (major in 0..1) throw KoppelFout(Tekst(R.string.fout_te_oud, versie))
-        return if (major == 2) Tekst(R.string.waarschuwing_versie, versie) else null
+        if (basis != gevraagd) Log.i(TAG, "koppelen: doorgestuurd naar $basis")
+        return basis to (if (major == 2) Tekst(R.string.waarschuwing_versie, versie) else null)
     }
 
     /** Inloggen, sleutel met precies de leesrechten aanmaken, uitloggen. Geeft (sleutel, naam). */
@@ -291,13 +375,18 @@ object Koppel {
             val aanmaak = roep(verzoek("$basis/api/api-keys", bearer = token, body = body))
             if (aanmaak.code == 403) throw KoppelFout(Tekst(R.string.fout_geen_sleutels))
             if (aanmaak.code !in 200..299) throw KoppelFout(Tekst(R.string.fout_sleutel_http, aanmaak.code, aanmaak.body.take(120)))
-            val sleutel = JSONObject(aanmaak.body).optString("secret")
+            val aj = JSONObject(aanmaak.body)
+            val sleutel = aj.optString("secret")
+            val id = aj.optJSONObject("apiKey")?.optString("id").orEmpty()
             if (sleutel.isEmpty()) throw KoppelFout(Tekst(R.string.fout_geen_sleutel_terug))
             Log.i(TAG, "koppelen: sleutel '$sleutelNaam' aangemaakt")
-            // meteen controleren of de sleutel werkt
+            // meteen controleren of de sleutel werkt; zo niet, dan de sleutel weer weghalen (geen wees in Immich)
             zetStand(Stand.Bezig(Tekst(R.string.bezig_sleutel_controleren)))
-            val ik = roep(verzoek("$basis/api/users/me", sleutel = sleutel))
-            if (ik.code != 200) throw KoppelFout(Tekst(R.string.fout_sleutel_werkt_niet, ik.code))
+            val ik = runCatching { roep(verzoek("$basis/api/users/me", sleutel = sleutel)) }.getOrNull()
+            if (ik?.code != 200) {
+                if (id.isNotEmpty()) runCatching { roep(verzoek("$basis/api/api-keys/$id", bearer = token, wis = true)) }
+                throw KoppelFout(Tekst(R.string.fout_sleutel_werkt_niet, ik?.code ?: 0))
+            }
             return sleutel to naam
         } finally {
             // sessie van de login altijd weer afsluiten; de app werkt verder alleen met de sleutel

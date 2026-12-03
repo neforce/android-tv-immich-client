@@ -358,7 +358,7 @@
     <string name="bezig_sleutel_rechten">Checking the key and its permissions…</string>
     <string name="gekoppeld_melding">Connected as %1$s on %2$s.</string>
     <string name="er_ging_iets_mis">Something went wrong: %s</string>
-    <string name="fout_ssl">Secure connection to %s failed (certificate). Try the address with http:// or check the certificate.</string>
+    <string name="fout_ssl">Secure connection to %s failed (certificate). Check the certificate of your server (for example in your reverse proxy).</string>
     <string name="fout_host">The address %s was not found. Check the spelling.</string>
     <string name="fout_verbinding">No connection to %1$s:%2$d. Is the server running and is the TV on the same network?</string>
     <string name="bezig_server">Looking for the server at %s…</string>
@@ -605,8 +605,23 @@
     <string name="nieuw_regel">What\'s new</string>
     <string name="nieuw_regel_uitleg">Changes in this version</string>
     <string-array name="wat_nieuw">
-        <item>Birthdays: a card with confetti when someone is having a birthday (birth date set in Immich), showing their photos from that day</item>
-        <item>Settings → Timeline: turn birthdays on/off and choose how many days after the birthday the card stays</item>
-        <item>Screensaver: searching albums and people with the on-screen keyboard works again</item>
+        <item>Sign in on the TV itself, without a phone: for when the phone can\'t reach the TV (guest Wi-Fi, VPN, Android in a virtual machine)</item>
     </string-array>
+
+    <!-- Sign in on the TV itself (issue #9) -->
+    <string name="hier_knop">Sign in on this TV</string>
+    <string name="hier_knop_sub">No phone? Type it with the remote</string>
+    <string name="hier_titel">Sign in on this TV</string>
+    <string name="hier_uitleg">For when your phone can\'t reach this TV (guest Wi-Fi, a VPN, Android in a virtual machine). Select a field and press OK to type; a USB or Bluetooth keyboard works too.</string>
+    <string name="hier_uitleg_sleutel">Create the key in Immich under Account settings → API keys → New API key, with exactly these permissions:</string>
+    <string name="hier_methode">Sign in with</string>
+    <string name="hier_methode_ww">E-mail and password</string>
+    <string name="hier_methode_sleutel">Existing API key</string>
+    <string name="hier_verder">Next</string>
+    <string name="klaar_hier">Done!</string>
+    <string name="toets_toon">show</string>
+    <string name="toets_verberg">hide</string>
+    <string name="fout_http_publiek">Your password would travel unencrypted over the internet to %s (http). Use the https address of your server, or connect with an existing API key.</string>
+    <string name="waarschuwing_http">Note: the connection to %s is not encrypted (http), so the key travels unencrypted with every request. Preferably use https.</string>
+    <string name="koppel_al_bezig">A connection attempt is already in progress. Wait a moment and try again.</string>
 </resources>

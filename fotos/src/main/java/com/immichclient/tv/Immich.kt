@@ -49,13 +49,20 @@ object Immich {
         // de sleutel alleen naar de eigen server (niet naar bijv. tiles.immich.cloud)
         .addInterceptor { chain ->
             val req = chain.request()
-            chain.proceed(if (req.url.toString().startsWith(server)) req.newBuilder().header("x-api-key", sleutel).build() else req)
+            chain.proceed(if (eigenServer(req.url)) req.newBuilder().header("x-api-key", sleutel).build() else req)
         }
         .dispatcher(Dispatcher().apply { maxRequests = 64; maxRequestsPerHost = 24 })
         .connectionPool(ConnectionPool(24, 5, TimeUnit.MINUTES))
         .connectTimeout(5, TimeUnit.SECONDS)
         .readTimeout(60, TimeUnit.SECONDS) // slim zoeken kan na een tijdje stilte even duren (ML-model laadt)
         .build()
+
+    /** Zelfde scheme, host en poort als de gekoppelde server (een prefix-vergelijking liet ook ":22830" of "host.evil.net" toe). */
+    @Volatile private var serverUrl: Pair<String, okhttp3.HttpUrl?> = "" to null
+    private fun eigenServer(u: okhttp3.HttpUrl): Boolean {
+        val s = serverUrl.takeIf { it.first == server }?.second ?: server.toHttpUrlOrNull().also { serverUrl = server to it } ?: return false
+        return u.scheme == s.scheme && u.host == s.host && u.port == s.port && u.encodedPath.startsWith(s.encodedPath.trimEnd('/'))
+    }
 
     /** Kies het account voor dit profiel (valt terug op het algemene account). */
     fun kiesAccount(c: Context, kijker: String?) {

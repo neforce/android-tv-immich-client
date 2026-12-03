@@ -342,7 +342,7 @@
     <string name="bezig_sleutel_rechten">Sleutel en rechten controleren…</string>
     <string name="gekoppeld_melding">Gekoppeld als %1$s op %2$s.</string>
     <string name="er_ging_iets_mis">Er ging iets mis: %s</string>
-    <string name="fout_ssl">Beveiligde verbinding met %s mislukt (certificaat). Probeer het adres met http:// of controleer het certificaat.</string>
+    <string name="fout_ssl">Beveiligde verbinding met %s mislukt (certificaat). Controleer het certificaat van je server (bijvoorbeeld in je reverse proxy).</string>
     <string name="fout_host">Het adres %s is niet gevonden. Controleer de spelling.</string>
     <string name="fout_verbinding">Geen verbinding met %1$s:%2$d. Staat de server aan en zit de tv op hetzelfde netwerk?</string>
     <string name="bezig_server">Server zoeken op %s…</string>
@@ -588,8 +588,23 @@
     <string name="nieuw_regel">Wat is er nieuw</string>
     <string name="nieuw_regel_uitleg">Wijzigingen in deze versie</string>
     <string-array name="wat_nieuw">
-        <item>Verjaardagen: een kaart met confetti als iemand jarig is (geboortedatum ingevuld in Immich), met de foto\'s van die dag</item>
-        <item>Instellingen → Tijdlijn: verjaardagen aan/uit en hoeveel dagen na de verjaardag de kaart blijft staan</item>
-        <item>Screensaver: albums en personen zoeken met het schermtoetsenbord werkt weer</item>
+        <item>Inloggen op de tv zelf, zonder telefoon: voor als de telefoon de tv niet kan bereiken (gastnetwerk, VPN, Android in een virtuele machine)</item>
     </string-array>
+
+    <!-- Sign in on the TV itself (issue #9) -->
+    <string name="hier_knop">Inloggen op deze tv</string>
+    <string name="hier_knop_sub">Geen telefoon? Typ het met de afstandsbediening</string>
+    <string name="hier_titel">Inloggen op deze tv</string>
+    <string name="hier_uitleg">Voor als je telefoon deze tv niet kan bereiken (gastnetwerk, VPN, Android in een virtuele machine). Kies een veld en druk op OK om te typen; een USB- of Bluetooth-toetsenbord werkt ook.</string>
+    <string name="hier_uitleg_sleutel">Maak de sleutel in Immich via Accountinstellingen → API-sleutels → Nieuwe API-sleutel, met precies deze rechten:</string>
+    <string name="hier_methode">Inloggen met</string>
+    <string name="hier_methode_ww">E-mail en wachtwoord</string>
+    <string name="hier_methode_sleutel">Bestaande API-sleutel</string>
+    <string name="hier_verder">Volgende</string>
+    <string name="klaar_hier">Klaar!</string>
+    <string name="toets_toon">toon</string>
+    <string name="toets_verberg">verberg</string>
+    <string name="fout_http_publiek">Je wachtwoord zou onversleuteld over het internet naar %s gaan (http). Gebruik het https-adres van je server, of koppel met een bestaande API-sleutel.</string>
+    <string name="waarschuwing_http">Let op: de verbinding met %s is niet versleuteld (http), dus de sleutel gaat bij elk verzoek onversleuteld mee. Gebruik liever https.</string>
+    <string name="koppel_al_bezig">Er loopt al een koppelpoging. Wacht even en probeer het opnieuw.</string>
 </resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 en ouder: de API-sleutel (prefs "immich") niet in de back-up. -->
+<full-backup-content>
+    <exclude domain="sharedpref" path="immich.xml" />
+</full-backup-content>

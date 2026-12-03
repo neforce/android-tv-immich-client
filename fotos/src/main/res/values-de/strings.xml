@@ -342,7 +342,7 @@
     <string name="bezig_sleutel_rechten">Schlüssel und Berechtigungen werden geprüft…</string>
     <string name="gekoppeld_melding">Verbunden als %1$s mit %2$s.</string>
     <string name="er_ging_iets_mis">Etwas ist schiefgelaufen: %s</string>
-    <string name="fout_ssl">Sichere Verbindung zu %s fehlgeschlagen (Zertifikat). Versuche die Adresse mit http:// oder prüfe das Zertifikat.</string>
+    <string name="fout_ssl">Sichere Verbindung zu %s fehlgeschlagen (Zertifikat). Prüfe das Zertifikat deines Servers (zum Beispiel im Reverse Proxy).</string>
     <string name="fout_host">Die Adresse %s wurde nicht gefunden. Prüfe die Schreibweise.</string>
     <string name="fout_verbinding">Keine Verbindung zu %1$s:%2$d. Läuft der Server, und ist der Fernseher im selben Netzwerk?</string>
     <string name="bezig_server">Server wird gesucht unter %s…</string>
@@ -588,8 +588,23 @@
     <string name="nieuw_regel">Was ist neu</string>
     <string name="nieuw_regel_uitleg">Änderungen in dieser Version</string>
     <string-array name="wat_nieuw">
-        <item>Geburtstage: eine Karte mit Konfetti, wenn jemand Geburtstag hat (Geburtsdatum in Immich eingetragen), mit den Fotos von diesem Tag</item>
-        <item>Einstellungen → Zeitleiste: Geburtstage ein/aus und wie viele Tage nach dem Geburtstag die Karte bleibt</item>
-        <item>Bildschirmschoner: Alben und Personen mit der Bildschirmtastatur suchen funktioniert wieder</item>
+        <item>Anmeldung direkt am Fernseher, ohne Handy: wenn das Handy den Fernseher nicht erreicht (Gast-WLAN, VPN, Android in einer virtuellen Maschine)</item>
     </string-array>
+
+    <!-- Sign in on the TV itself (issue #9) -->
+    <string name="hier_knop">Auf diesem Fernseher anmelden</string>
+    <string name="hier_knop_sub">Kein Handy? Mit der Fernbedienung eingeben</string>
+    <string name="hier_titel">Auf diesem Fernseher anmelden</string>
+    <string name="hier_uitleg">Falls dein Handy diesen Fernseher nicht erreicht (Gast-WLAN, VPN, Android in einer virtuellen Maschine). Feld wählen und OK drücken zum Tippen; eine USB- oder Bluetooth-Tastatur funktioniert auch.</string>
+    <string name="hier_uitleg_sleutel">Erstelle den Schlüssel in Immich unter Kontoeinstellungen → API-Schlüssel → Neuer API-Schlüssel, mit genau diesen Berechtigungen:</string>
+    <string name="hier_methode">Anmelden mit</string>
+    <string name="hier_methode_ww">E-Mail und Passwort</string>
+    <string name="hier_methode_sleutel">Vorhandener API-Schlüssel</string>
+    <string name="hier_verder">Weiter</string>
+    <string name="klaar_hier">Fertig!</string>
+    <string name="toets_toon">zeigen</string>
+    <string name="toets_verberg">verbergen</string>
+    <string name="fout_http_publiek">Dein Passwort würde unverschlüsselt über das Internet an %s gehen (http). Verwende die https-Adresse deines Servers oder verbinde mit einem vorhandenen API-Schlüssel.</string>
+    <string name="waarschuwing_http">Hinweis: Die Verbindung zu %s ist nicht verschlüsselt (http), der Schlüssel wird bei jeder Anfrage unverschlüsselt übertragen. Verwende besser https.</string>
+    <string name="koppel_al_bezig">Es läuft bereits ein Verbindungsversuch. Warte kurz und versuche es erneut.</string>
 </resources>

@@ -21,6 +21,8 @@
         android:icon="@mipmap/ic_fotos"
         android:banner="@drawable/banner"
         android:theme="@style/Theme.Photos"
+        android:dataExtractionRules="@xml/backup_regels"
+        android:fullBackupContent="@xml/backup_oud"
         android:usesCleartextTraffic="true">
 
         <!-- De activity zelf staat niet in de launcher: dat doen de aliassen hieronder (naam + icoon + banner per

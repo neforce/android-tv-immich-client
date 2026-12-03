@@ -45,6 +45,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
@@ -314,25 +315,45 @@ private fun Suggesties(staat: ZoekStaat, nav: Nav, zoek: (String) -> Unit) {
 
 /**
  * Eigen schermtoetsenbord: het standaard-invoerpaneel van Google TV is de telefoon-brug ("gebruik het toetsenbord op je
- * mobiele apparaat"), niet iets wat je met de afstandsbediening bedient. Alleen a-z en cijfers (slim zoeken en de
+ * mobiele apparaat"), niet iets wat je met de afstandsbediening bedient. Gewoon alleen a-z en cijfers (slim zoeken en de
  * albumfilter zijn ongevoelig voor accenten); een fysiek toetsenbord typt gewoon mee, met accenten.
+ * [volledig] = ook hoofdletters en alle leestekens (serveradres, e-mail, wachtwoord, API-sleutel bij het inloggen op de tv);
+ * [verborgen] = toont stipjes, met een toets om de tekst even te tonen.
  * [live] krijgt elke wijziging (albums filteren tijdens het typen).
  */
 @Composable
-fun TekstInvoer(titel: String, begin: String, live: ((String) -> Unit)? = null, actie: String = stringResource(R.string.actie_zoeken), sluit: () -> Unit, klaar: (String) -> Unit) {
+fun TekstInvoer(
+    titel: String, begin: String, live: ((String) -> Unit)? = null, actie: String = stringResource(R.string.actie_zoeken),
+    volledig: Boolean = false, verborgen: Boolean = false, icoon: ImageVector = Icons.Filled.Search, hint: String? = null,
+    sluit: () -> Unit, klaar: (String) -> Unit,
+) {
     var tekst by remember { mutableStateOf(begin) }
     val eerste = remember { FocusRequester() }
     var heeftFocus by remember { mutableStateOf(false) }
+    var hoofd by remember { mutableStateOf(false) }   // hoofdletters (volledig)
+    var tekens by remember { mutableStateOf(false) }  // leestekenlaag (volledig)
+    var toon by remember { mutableStateOf(false) }    // verborgen tekst even tonen
     fun zet(t: String) { tekst = t; live?.invoke(t) }
     BackHandler { sluit() }
+    val rijen = when {
+        !volledig -> listOf("abcdefghij", "klmnopqrst", "uvwxyz", "1234567890")
+        tekens -> listOf("1234567890", "!#$%&*()+=", "-_[]{}<>\\|", ";'\",?^`~:/")
+        hoofd -> listOf("ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ.:/@", "1234567890")
+        else -> listOf("abcdefghij", "klmnopqrst", "uvwxyz.:/@", "1234567890")
+    }
     Box(
-        Modifier.fillMaxSize().background(Color(0xF00A0A0A)).onFocusChanged { heeftFocus = it.hasFocus }.focusVangen().onPreviewKeyEvent { e ->
+        // volledig (inloggen): dekkend, anders schemert het formulier door de titel heen
+        Modifier.fillMaxSize().background(if (volledig) Kleur.achtergrond else Color(0xF00A0A0A)).onFocusChanged { heeftFocus = it.hasFocus }.focusVangen().onPreviewKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val n = e.nativeKeyEvent
             when {
                 n.keyCode == android.view.KeyEvent.KEYCODE_DEL -> { zet(tekst.dropLast(1)); true }
                 n.keyCode == android.view.KeyEvent.KEYCODE_SEARCH -> { klaar(tekst); true }
-                n.unicodeChar > 0 && n.keyCode !in setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER) -> {
+                // Enter op een echt toetsenbord = klaar (de OK van een afstandsbediening blijft de gefocuste schermtoets)
+                n.keyCode in setOf(android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) &&
+                    n.device?.keyboardType == android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC -> { klaar(tekst); true }
+                // alleen afdrukbare tekens (geen tab/newline van een toetsenbord)
+                n.unicodeChar >= 0x20 && n.unicodeChar != 0x7f && n.keyCode !in setOf(android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER, android.view.KeyEvent.KEYCODE_NUMPAD_ENTER) -> {
                     zet(tekst + n.unicodeChar.toChar()); true
                 }
                 else -> false
@@ -340,20 +361,23 @@ fun TekstInvoer(titel: String, begin: String, live: ((String) -> Unit)? = null, 
         },
         contentAlignment = Alignment.TopCenter,
     ) {
-        Column(Modifier.padding(top = 56.dp).width(700.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Column(Modifier.padding(top = if (hint != null) 36.dp else 56.dp).width(700.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(titel, style = MaterialTheme.typography.headlineSmall)
             Row(
                 Modifier.fillMaxWidth().height(56.dp).background(Kleur.vlakHoog, RoundedCornerShape(28.dp))
                     .border(2.dp, Kleur.primair, RoundedCornerShape(28.dp)).padding(horizontal = 24.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(Icons.Filled.Search, null, tint = Kleur.zacht)
+                Icon(icoon, null, tint = Kleur.zacht)
                 Spacer(Modifier.width(14.dp))
-                Text(tekst, style = MaterialTheme.typography.titleLarge, maxLines = 1)
+                // lange tekst (serveradres, sleutel): het eind blijft zichtbaar, waar je typt
+                val zichtbaar = if (verborgen && !toon) "•".repeat(tekst.length) else tekst
+                Text(if (zichtbaar.length > 44) "…" + zichtbaar.takeLast(43) else zichtbaar, style = MaterialTheme.typography.titleLarge, maxLines = 1)
                 Box(Modifier.width(2.dp).height(26.dp).background(Kleur.primair))
             }
+            hint?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Kleur.zacht, maxLines = 1) }
             Spacer(Modifier.height(6.dp))
-            "abcdefghijklmnopqrstuvwxyz1234567890".chunked(10).forEachIndexed { ri, rij ->
+            rijen.forEachIndexed { ri, rij ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     rij.forEachIndexed { ci, c ->
                         Toets(c.toString(), Modifier.weight(1f).then(if (ri == 0 && ci == 0) Modifier.focusRequester(eerste) else Modifier)) { zet(tekst + c) }
@@ -363,10 +387,17 @@ fun TekstInvoer(titel: String, begin: String, live: ((String) -> Unit)? = null, 
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Toets(stringResource(R.string.toets_spatie), Modifier.weight(3f)) { zet("$tekst ") }
+                if (volledig) {
+                    Toets(if (hoofd && !tekens) "abc" else "ABC", Modifier.weight(1.3f)) { hoofd = !(hoofd && !tekens); tekens = false }
+                    Toets(if (tekens) "abc" else "#+=", Modifier.weight(1.3f)) { tekens = !tekens }
+                    Toets(stringResource(R.string.toets_spatie), Modifier.weight(1.6f)) { zet("$tekst ") }
+                } else {
+                    Toets(stringResource(R.string.toets_spatie), Modifier.weight(3f)) { zet("$tekst ") }
+                }
                 Toets("⌫", Modifier.weight(1f)) { zet(tekst.dropLast(1)) }
-                Toets(stringResource(R.string.toets_wissen), Modifier.weight(2f)) { zet("") }
-                Toets(actie, Modifier.weight(4f), hoofd = true) { klaar(tekst) }
+                Toets(stringResource(R.string.toets_wissen), Modifier.weight(if (volledig) 1.4f else 2f)) { zet("") }
+                if (verborgen) Toets(stringResource(if (toon) R.string.toets_verberg else R.string.toets_toon), Modifier.weight(1.4f)) { toon = !toon }
+                Toets(actie, Modifier.weight(if (volledig) 2.6f else 4f), hoofd = true) { klaar(tekst) }
             }
         }
     }
@@ -383,8 +414,10 @@ fun TekstInvoer(titel: String, begin: String, live: ((String) -> Unit)? = null, 
 
 @Composable
 private fun Toets(label: String, modifier: Modifier, hoofd: Boolean = false, onKlik: () -> Unit) {
+    // tekstkleur zelf zetten: de kleur uit de typografie wint anders van de contentkleur (lichte tekst op lichtblauw)
+    var focus by remember { mutableStateOf(false) }
     Surface(
-        onClick = onKlik, modifier = modifier.height(52.dp),
+        onClick = onKlik, modifier = modifier.height(52.dp).onFocusChanged { focus = it.isFocused },
         shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(10.dp)),
         scale = ClickableSurfaceDefaults.scale(focusedScale = 1.08f),
         colors = ClickableSurfaceDefaults.colors(
@@ -392,7 +425,11 @@ private fun Toets(label: String, modifier: Modifier, hoofd: Boolean = false, onK
             focusedContainerColor = Kleur.primair, focusedContentColor = Kleur.opPrimair,
         ),
     ) {
-        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Text(label, style = MaterialTheme.typography.titleMedium) }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            // Overpass heeft geen backtick: die met het systeemlettertype
+            val stijl = MaterialTheme.typography.titleMedium.let { if (label == "`") it.copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Default) else it }
+            Text(label, style = stijl, color = if (focus) Kleur.opPrimair else Kleur.tekst)
+        }
     }
 }
 

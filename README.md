@@ -29,7 +29,7 @@ A fast, remote-friendly client for [Immich](https://immich.app) for Android TV b
 - **Diagnostics** under Settings → About: the reason the app last stopped, kept on the device only.
 - **Settings**: slideshow, viewer, timeline, map, accent colour, app name and icon, greeting, start screen and more. See [Settings](#settings).
 - **Languages**: English, Dutch, German, French and Spanish, with a language picker on first start.
-- **Easy pairing**: scan a QR code with your phone and log in. No typing of long API keys with the remote.
+- **Easy pairing**: scan a QR code with your phone and log in. No typing of long API keys with the remote. No phone, or can't it reach the TV? Sign in on the TV itself.
 
 | | |
 |---|---|
@@ -63,6 +63,10 @@ On first start the app shows a QR code:
 Alternatively, expand "Or paste an existing API key" on the same page. The key needs exactly these permissions:
 
 `asset.read`, `asset.view`, `album.read`, `memory.read`, `person.read`, `map.read`, `user.read`, `folder.read`
+
+**Sign in on this TV** (below the QR code) does the same without a phone: for when the phone can't reach the TV (guest Wi-Fi, client isolation, VPN, Android in a virtual machine). Type the server address and your e-mail and password, or an existing API key, with the on-screen keyboard (upper case and all symbols) or a USB/Bluetooth keyboard.
+
+Without `http://` or `https://` the app tries https first. Your password is never sent unencrypted over the internet: plain http is only accepted for addresses on your own network (private IP ranges, Tailscale, `.local`/`.lan` names, or names that resolve to such addresses).
 
 The app checks each permission and tells you which ones are missing. You can connect again or disconnect the device later under **Settings → Account**. To revoke access, delete the key in Immich under *Account settings → API keys*.
 

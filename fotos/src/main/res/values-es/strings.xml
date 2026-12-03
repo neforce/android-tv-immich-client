@@ -352,7 +352,7 @@
     <string name="bezig_sleutel_rechten">Comprobando la clave y sus permisos…</string>
     <string name="gekoppeld_melding">Conectado como %1$s en %2$s.</string>
     <string name="er_ging_iets_mis">Algo salió mal: %s</string>
-    <string name="fout_ssl">Falló la conexión segura con %s (certificado). Prueba la dirección con http:// o revisa el certificado.</string>
+    <string name="fout_ssl">Falló la conexión segura con %s (certificado). Revisa el certificado de tu servidor (por ejemplo en tu proxy inverso).</string>
     <string name="fout_host">No se encontró la dirección %s. Revisa la ortografía.</string>
     <string name="fout_verbinding">Sin conexión con %1$s:%2$d. ¿Está encendido el servidor y el televisor en la misma red?</string>
     <string name="bezig_server">Buscando el servidor en %s…</string>
@@ -599,8 +599,23 @@
     <string name="nieuw_regel">Novedades</string>
     <string name="nieuw_regel_uitleg">Cambios en esta versión</string>
     <string-array name="wat_nieuw">
-        <item>Cumpleaños: una tarjeta con confeti cuando alguien cumple años (fecha de nacimiento en Immich), con sus fotos de ese día</item>
-        <item>Ajustes → Cronología: activar/desactivar los cumpleaños y cuántos días después la tarjeta sigue visible</item>
-        <item>Salvapantallas: buscar álbumes y personas con el teclado en pantalla vuelve a funcionar</item>
+        <item>Inicio de sesión en el propio televisor, sin móvil: para cuando el móvil no puede llegar al televisor (wifi de invitados, VPN, Android en una máquina virtual)</item>
     </string-array>
+
+    <!-- Sign in on the TV itself (issue #9) -->
+    <string name="hier_knop">Iniciar sesión en este televisor</string>
+    <string name="hier_knop_sub">¿Sin móvil? Escríbelo con el mando</string>
+    <string name="hier_titel">Iniciar sesión en este televisor</string>
+    <string name="hier_uitleg">Para cuando tu móvil no puede llegar a este televisor (wifi de invitados, VPN, Android en una máquina virtual). Elige un campo y pulsa OK para escribir; también funciona un teclado USB o Bluetooth.</string>
+    <string name="hier_uitleg_sleutel">Crea la clave en Immich en Ajustes de la cuenta → Claves API → Nueva clave API, con exactamente estos permisos:</string>
+    <string name="hier_methode">Iniciar sesión con</string>
+    <string name="hier_methode_ww">Correo y contraseña</string>
+    <string name="hier_methode_sleutel">Clave API existente</string>
+    <string name="hier_verder">Siguiente</string>
+    <string name="klaar_hier">¡Listo!</string>
+    <string name="toets_toon">ver</string>
+    <string name="toets_verberg">ocultar</string>
+    <string name="fout_http_publiek">Tu contraseña viajaría sin cifrar por internet hasta %s (http). Usa la dirección https de tu servidor o conéctate con una clave API existente.</string>
+    <string name="waarschuwing_http">Atención: la conexión con %s no está cifrada (http), así que la clave viaja sin cifrar en cada petición. Mejor usa https.</string>
+    <string name="koppel_al_bezig">Ya hay un intento de conexión en curso. Espera un momento y vuelve a intentarlo.</string>
 </resources>

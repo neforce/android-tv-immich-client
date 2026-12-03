@@ -352,7 +352,7 @@
     <string name="bezig_sleutel_rechten">Vérification de la clé et de ses droits…</string>
     <string name="gekoppeld_melding">Connecté en tant que %1$s sur %2$s.</string>
     <string name="er_ging_iets_mis">Un problème est survenu : %s</string>
-    <string name="fout_ssl">Connexion sécurisée à %s impossible (certificat). Essayez l\'adresse avec http:// ou vérifiez le certificat.</string>
+    <string name="fout_ssl">Connexion sécurisée à %s impossible (certificat). Vérifiez le certificat de votre serveur (par exemple dans votre proxy inverse).</string>
     <string name="fout_host">L\'adresse %s est introuvable. Vérifiez l\'orthographe.</string>
     <string name="fout_verbinding">Pas de connexion à %1$s:%2$d. Le serveur est-il allumé et le téléviseur sur le même réseau ?</string>
     <string name="bezig_server">Recherche du serveur sur %s…</string>
@@ -599,8 +599,23 @@
     <string name="nieuw_regel">Nouveautés</string>
     <string name="nieuw_regel_uitleg">Changements de cette version</string>
     <string-array name="wat_nieuw">
-        <item>Anniversaires : une carte avec des confettis quand c\'est l\'anniversaire de quelqu\'un (date de naissance renseignée dans Immich), avec ses photos de ce jour-là</item>
-        <item>Paramètres → Chronologie : activer/désactiver les anniversaires et choisir combien de jours la carte reste après l\'anniversaire</item>
-        <item>Économiseur d\'écran : la recherche d\'albums et de personnes avec le clavier à l\'écran fonctionne à nouveau</item>
+        <item>Connexion directement sur le téléviseur, sans téléphone : quand le téléphone ne peut pas joindre le téléviseur (Wi-Fi invité, VPN, Android dans une machine virtuelle)</item>
     </string-array>
+
+    <!-- Sign in on the TV itself (issue #9) -->
+    <string name="hier_knop">Se connecter sur ce téléviseur</string>
+    <string name="hier_knop_sub">Pas de téléphone ? Saisissez avec la télécommande</string>
+    <string name="hier_titel">Se connecter sur ce téléviseur</string>
+    <string name="hier_uitleg">Si votre téléphone ne peut pas joindre ce téléviseur (Wi-Fi invité, VPN, Android dans une machine virtuelle). Choisissez un champ et appuyez sur OK pour saisir ; un clavier USB ou Bluetooth fonctionne aussi.</string>
+    <string name="hier_uitleg_sleutel">Créez la clé dans Immich sous Paramètres du compte → Clés API → Nouvelle clé API, avec exactement ces autorisations :</string>
+    <string name="hier_methode">Se connecter avec</string>
+    <string name="hier_methode_ww">E-mail et mot de passe</string>
+    <string name="hier_methode_sleutel">Clé API existante</string>
+    <string name="hier_verder">Suivant</string>
+    <string name="klaar_hier">Terminé !</string>
+    <string name="toets_toon">afficher</string>
+    <string name="toets_verberg">masquer</string>
+    <string name="fout_http_publiek">Votre mot de passe passerait en clair sur Internet vers %s (http). Utilisez l\'adresse https de votre serveur, ou connectez-vous avec une clé API existante.</string>
+    <string name="waarschuwing_http">Attention : la connexion à %s n\'est pas chiffrée (http), la clé circule donc en clair à chaque requête. Utilisez plutôt https.</string>
+    <string name="koppel_al_bezig">Une tentative de connexion est déjà en cours. Patientez un instant et réessayez.</string>
 </resources>

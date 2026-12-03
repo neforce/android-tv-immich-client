@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: de API-sleutel (prefs "immich") niet in de cloudback-up en niet bij overzetten naar een ander apparaat. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <exclude domain="sharedpref" path="immich.xml" />
+    </cloud-backup>
+    <device-transfer>
+        <exclude domain="sharedpref" path="immich.xml" />
+    </device-transfer>
+</data-extraction-rules>
