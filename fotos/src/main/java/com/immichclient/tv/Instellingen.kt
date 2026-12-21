@@ -71,6 +71,9 @@ object Instellingen {
     /** wazige thumbhash-achtergrond rond foto's/video's die het scherm niet vullen (viewer + screensaver); uit = zwart */
     var wazig by bool("wazige_achtergrond", true)
 
+    /** toetsenbord bij zoeken en filteren (issue #13); per apparaat, want het hangt van de tv af */
+    var toetsenbord by keuze("toetsenbord", Toetsenbord.ABC, perApparaat = true)
+
     // ---- Tijdlijn ----
     var rijMaat by keuze("rij", RijMaat.NORMAAL)
     var nieuwsteEerst by bool("nieuwste_eerst", true)
@@ -172,6 +175,10 @@ object Instellingen {
 
 // Labels zijn string-resources (vertaald); de UI haalt ze op met stringResource(x.label).
 enum class KaartMaat(@StringRes val label: Int, val schaal: Float) { UIT(R.string.uit, 0f), KLEIN(R.string.klein, 0.62f), GROOT(R.string.groot, 1f) }
+/** ABC/QWERTY = het eigen schermtoetsenbord; SYSTEEM = het invoerpaneel van de tv (Gboard e.d.), met accenten en cursor */
+enum class Toetsenbord(@StringRes val label: Int, @StringRes val uitleg: Int) {
+    ABC(R.string.tb_abc, R.string.tb_eigen_uitleg), QWERTY(R.string.tb_qwerty, R.string.tb_eigen_uitleg), SYSTEEM(R.string.tb_systeem, R.string.tb_systeem_uitleg),
+}
 enum class RijMaat(@StringRes val label: Int, val hoogte: Float) { KLEIN(R.string.klein, 104f), NORMAAL(R.string.normaal, 138f), GROOT(R.string.groot, 186f) }
 enum class Groet(@StringRes val label: Int) { UIT(R.string.uit), AUTO(R.string.automatisch), EIGEN(R.string.eigen_tekst) }
 enum class KaartStart(@StringRes val label: Int) { WERELD(R.string.hele_wereld), EUROPA(R.string.europa), HOOFDLAND(R.string.land_meeste), LAATST(R.string.laatst_bekeken) }

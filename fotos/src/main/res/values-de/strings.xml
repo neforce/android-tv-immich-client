@@ -588,8 +588,8 @@
     <string name="nieuw_regel">Was ist neu</string>
     <string name="nieuw_regel_uitleg">Änderungen in dieser Version</string>
     <string-array name="wat_nieuw">
-        <item>In Videos nur mit den Pfeiltasten spulen: im Video ▼ drücken, dann ◀ ▶ (halten = schneller). Auch ⏩ ⏪ werden schneller</item>
-        <item>Die Sprachsuche funktioniert auf mehr Geräten (z. B. NVIDIA SHIELD). Dafür fragt die App nach der Mikrofon-Berechtigung, nur für die Mikrofontaste in der Suche: Die App nimmt selbst keinen Ton auf und speichert oder sendet nichts</item>
+        <item>Die Sprachsuche hat ein eigenes Zuhörfenster: Sie funktioniert jetzt auch, wenn das Sprachfenster des Fernsehers ablehnt (wie auf der NVIDIA SHIELD). Die App nimmt weiterhin selbst keinen Ton auf und speichert oder sendet nichts</item>
+        <item>Neue Einstellung Darstellung → Tastatur: ABC, QWERTY oder die Tastatur des Fernsehers (Akzente, Cursor) für Suche und Filter</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -628,4 +628,20 @@
         <item>Deine Sprache wird vom Sprachdienst des Fernsehers selbst erkannt (meist Google), nach dessen Datenschutzbestimmungen. Diese App nimmt selbst nichts auf, speichert nichts und sendet keinen Ton: Sie erhält nur den erkannten Text und sucht damit auf deinem eigenen Immich-Server.</item>
         <item>Ohne diese Berechtigung funktioniert alles andere wie bisher; Tippen geht immer.</item>
     </string-array>
+    <!-- Spraakzoeken via SpeechRecognizer (issue #12) en toetsenbordkeuze (issue #13) -->
+    <string name="spraak_verwerken">Einen Moment…</string>
+    <string name="spraak_niets">Nichts verstanden</string>
+    <string name="spraak_net">Keine Verbindung zum Sprachdienst</string>
+    <string name="spraak_audio">Das Mikrofon ist nicht verfügbar</string>
+    <string name="spraak_fout">Der Sprachdienst dieses Geräts hat abgelehnt (Fehler %1$d)</string>
+    <string name="spraak_opnieuw">Erneut versuchen</string>
+    <string name="spraak_typen">Tippen</string>
+    <string name="spraak_systeem">Spracheingabe des Systems</string>
+    <string name="toetsenbord">Tastatur</string>
+    <string name="tb_abc">ABC</string>
+    <string name="tb_qwerty">QWERTY</string>
+    <string name="tb_systeem">System</string>
+    <string name="tb_eigen_uitleg">Suche und Filter verwenden die eigene Bildschirmtastatur der App</string>
+    <string name="tb_systeem_uitleg">Suche und Filter öffnen die Tastatur des Fernsehers (Akzente, Cursor); die Anmeldung behält die Tastatur der App</string>
+    <string name="tb_systeem_hint">Tippe mit der Tastatur des Fernsehers; OK auf dem Feld öffnet sie wieder. Zurück schließt sie.</string>
 </resources>

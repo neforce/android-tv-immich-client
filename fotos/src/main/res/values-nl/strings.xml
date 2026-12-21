@@ -588,8 +588,8 @@
     <string name="nieuw_regel">Wat is er nieuw</string>
     <string name="nieuw_regel_uitleg">Wijzigingen in deze versie</string>
     <string-array name="wat_nieuw">
-        <item>Spoelen in video\'s met alleen de pijltjes: druk ▼ in een video en dan ◀ ▶ (vasthouden = sneller). Ook ⏩ ⏪ versnellen nu</item>
-        <item>Spraakzoeken werkt op meer apparaten (zoals de NVIDIA SHIELD). De app vraagt daarom om het microfoonrecht, alleen voor de microfoonknop bij Zoeken: de app neemt zelf geen geluid op en bewaart of verstuurt niets</item>
+        <item>Spraakzoeken heeft een eigen luistervenster: het werkt nu ook als het spraakvenster van de tv weigert (zoals op de NVIDIA SHIELD). De app neemt zelf nog steeds geen geluid op en bewaart of verstuurt niets</item>
+        <item>Nieuwe instelling Uiterlijk → Toetsenbord: ABC, QWERTY of het toetsenbord van de tv zelf (accenten, cursor) bij zoeken en filteren</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -628,4 +628,20 @@
         <item>Je spraak wordt herkend door de spraakdienst van de tv zelf (meestal Google), onder de privacyvoorwaarden van die dienst. Deze app neemt zelf geen geluid op, bewaart niets en verstuurt geen geluid: hij krijgt alleen de herkende tekst en zoekt daarmee op je eigen Immich-server.</item>
         <item>Zonder dit recht werkt al het andere zoals altijd; typen kan altijd.</item>
     </string-array>
+    <!-- Spraakzoeken via SpeechRecognizer (issue #12) en toetsenbordkeuze (issue #13) -->
+    <string name="spraak_verwerken">Even denken…</string>
+    <string name="spraak_niets">Niets verstaan</string>
+    <string name="spraak_net">Geen verbinding met de spraakdienst</string>
+    <string name="spraak_audio">De microfoon is niet beschikbaar</string>
+    <string name="spraak_fout">De spraakdienst van dit apparaat weigerde (fout %1$d)</string>
+    <string name="spraak_opnieuw">Opnieuw</string>
+    <string name="spraak_typen">Typen</string>
+    <string name="spraak_systeem">Spraakinvoer van het systeem</string>
+    <string name="toetsenbord">Toetsenbord</string>
+    <string name="tb_abc">ABC</string>
+    <string name="tb_qwerty">QWERTY</string>
+    <string name="tb_systeem">Systeem</string>
+    <string name="tb_eigen_uitleg">Zoeken en filteren gebruiken het eigen schermtoetsenbord van de app</string>
+    <string name="tb_systeem_uitleg">Zoeken en filteren openen het toetsenbord van de tv (accenten, cursor); inloggen houdt het toetsenbord van de app</string>
+    <string name="tb_systeem_hint">Typ met het toetsenbord van de tv; OK op het veld opent het weer. Terug sluit het.</string>
 </resources>

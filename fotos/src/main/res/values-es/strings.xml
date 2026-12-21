@@ -599,8 +599,8 @@
     <string name="nieuw_regel">Novedades</string>
     <string name="nieuw_regel_uitleg">Cambios en esta versión</string>
     <string-array name="wat_nieuw">
-        <item>Avanza o retrocede en los vídeos solo con las flechas: pulsa ▼ en un vídeo y luego ◀ ▶ (mantener = más rápido). ⏩ ⏪ también aceleran</item>
-        <item>La búsqueda por voz funciona en más dispositivos (como la NVIDIA SHIELD). Por eso la app pide el permiso del micrófono, solo para el botón del micrófono en Buscar: la app no graba, guarda ni envía ningún audio</item>
+        <item>La búsqueda por voz tiene su propia pantalla de escucha: ahora también funciona cuando la ventana de voz del televisor se niega (como en la NVIDIA SHIELD). La app sigue sin grabar, guardar ni enviar audio</item>
+        <item>Nuevo ajuste Apariencia → Teclado: ABC, QWERTY o el teclado del propio televisor (acentos, cursor) para la búsqueda y los filtros</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -639,4 +639,20 @@
         <item>Tu voz la reconoce el servicio de voz del propio televisor (normalmente Google), según las condiciones de privacidad de ese servicio. Esta app no graba, guarda ni envía ningún audio: solo recibe el texto reconocido y lo usa para buscar en tu propio servidor Immich.</item>
         <item>Sin este permiso todo lo demás funciona como siempre; siempre puedes escribir tu búsqueda.</item>
     </string-array>
+    <!-- Spraakzoeken via SpeechRecognizer (issue #12) en toetsenbordkeuze (issue #13) -->
+    <string name="spraak_verwerken">Un momento…</string>
+    <string name="spraak_niets">No te he entendido</string>
+    <string name="spraak_net">Sin conexión con el servicio de voz</string>
+    <string name="spraak_audio">El micrófono no está disponible</string>
+    <string name="spraak_fout">El servicio de voz de este dispositivo lo rechazó (error %1$d)</string>
+    <string name="spraak_opnieuw">Reintentar</string>
+    <string name="spraak_typen">Escribir</string>
+    <string name="spraak_systeem">Entrada de voz del sistema</string>
+    <string name="toetsenbord">Teclado</string>
+    <string name="tb_abc">ABC</string>
+    <string name="tb_qwerty">QWERTY</string>
+    <string name="tb_systeem">Sistema</string>
+    <string name="tb_eigen_uitleg">La búsqueda y los filtros usan el teclado en pantalla de la app</string>
+    <string name="tb_systeem_uitleg">La búsqueda y los filtros abren el teclado del televisor (acentos, cursor); el inicio de sesión mantiene el teclado de la app</string>
+    <string name="tb_systeem_hint">Escribe con el teclado del televisor; OK en el campo lo vuelve a abrir. Atrás lo cierra.</string>
 </resources>

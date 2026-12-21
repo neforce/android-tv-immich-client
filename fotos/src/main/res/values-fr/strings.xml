@@ -599,8 +599,8 @@
     <string name="nieuw_regel">Nouveautés</string>
     <string name="nieuw_regel_uitleg">Changements de cette version</string>
     <string-array name="wat_nieuw">
-        <item>Avancer ou reculer dans une vidéo avec les seules flèches : appuyez sur ▼ dans une vidéo, puis ◀ ▶ (maintenir = plus vite). ⏩ ⏪ accélèrent aussi</item>
-        <item>La recherche vocale fonctionne sur plus d\'appareils (comme la NVIDIA SHIELD). L\'application demande donc l\'autorisation du micro, uniquement pour le bouton micro de la recherche : elle n\'enregistre, ne conserve et n\'envoie aucun son</item>
+        <item>La recherche vocale a sa propre fenêtre d\'écoute : elle fonctionne aussi quand la fenêtre vocale du téléviseur refuse (comme sur la NVIDIA SHIELD). L\'appli n\'enregistre, ne conserve et n\'envoie toujours aucun son</item>
+        <item>Nouveau réglage Apparence → Clavier : ABC, QWERTY ou le clavier du téléviseur (accents, curseur) pour la recherche et les filtres</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -639,4 +639,20 @@
         <item>Votre voix est reconnue par le service vocal du téléviseur lui-même (généralement Google), selon les conditions de confidentialité de ce service. Cette application n\'enregistre, ne conserve et n\'envoie aucun son : elle reçoit seulement le texte reconnu et l\'utilise pour chercher sur votre propre serveur Immich.</item>
         <item>Sans cette autorisation, tout le reste fonctionne comme avant ; vous pouvez toujours taper votre recherche.</item>
     </string-array>
+    <!-- Spraakzoeken via SpeechRecognizer (issue #12) en toetsenbordkeuze (issue #13) -->
+    <string name="spraak_verwerken">Un instant…</string>
+    <string name="spraak_niets">Rien compris</string>
+    <string name="spraak_net">Pas de connexion au service vocal</string>
+    <string name="spraak_audio">Le micro n\'est pas disponible</string>
+    <string name="spraak_fout">Le service vocal de cet appareil a refusé (erreur %1$d)</string>
+    <string name="spraak_opnieuw">Réessayer</string>
+    <string name="spraak_typen">Saisir au clavier</string>
+    <string name="spraak_systeem">Saisie vocale du système</string>
+    <string name="toetsenbord">Clavier</string>
+    <string name="tb_abc">ABC</string>
+    <string name="tb_qwerty">QWERTY</string>
+    <string name="tb_systeem">Système</string>
+    <string name="tb_eigen_uitleg">La recherche et les filtres utilisent le clavier à l\'écran de l\'appli</string>
+    <string name="tb_systeem_uitleg">La recherche et les filtres ouvrent le clavier du téléviseur (accents, curseur) ; la connexion garde le clavier de l\'appli</string>
+    <string name="tb_systeem_hint">Saisissez avec le clavier du téléviseur ; OK sur le champ le rouvre. Retour le ferme.</string>
 </resources>

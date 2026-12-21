@@ -122,7 +122,7 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
         runCatching { eerste.requestFocus() }
     }
     LaunchedEffect(bevestig) { if (bevestig) { delay(6000); bevestig = false } }
-    val kanSpraak = remember { ctx.packageManager.queryIntentActivities(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isNotEmpty() }
+    val kanSpraak = remember { Spraak.beschikbaar(ctx) }
     val micAan = remember(Microfoon.open) { Microfoon.toegestaan(ctx) }
     val uitAan = listOf(stringResource(R.string.uit), stringResource(R.string.aan))
     // basis = de instellingen die de meeste mensen zoeken; "alle" toont ook de rest (per apparaat onthouden)
@@ -254,6 +254,7 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
                 if (nieuw != Formaat.klok) { Formaat.kies(ctx, k = nieuw); Taal.herstartSectie = Sectie.INSTELLINGEN; Taal.focusRegel = "klok"; (ctx as? android.app.Activity)?.recreate() }
             }
         }
+        item { Keuzes(stringResource(R.string.toetsenbord), stringResource(Instellingen.toetsenbord.uitleg), Toetsenbord.entries.map { stringResource(it.label) }, Instellingen.toetsenbord.ordinal) { Instellingen.toetsenbord = Toetsenbord.entries[it] } }
         item {
             Keuzes(stringResource(R.string.accentkleur), stringResource(R.string.accent_uitleg), Accent.entries.map { stringResource(it.label) }, Instellingen.accent.ordinal, kleur = Instellingen.accent.primair) { Instellingen.accent = Accent.entries[it] }
         }

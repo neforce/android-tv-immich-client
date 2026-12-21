@@ -41,10 +41,9 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 
 /**
- * Microfoonrecht voor spraakzoeken (issue #12). De app neemt zelf nooit geluid op: hij start alleen de spraakinvoer van
- * het systeem (RecognizerIntent). Sommige spraakdiensten (o.a. de Google-app op de Shield) weigeren een aanvraag van een
- * app zonder RECORD_AUDIO, daarom vraagt de app dat recht — pas als iemand op de microfoon drukt, en altijd eerst met
- * uitleg. Geweigerd? Dan kan het later opnieuw: via de microfoonknop of Instellingen → Account → Microfoon; heeft
+ * Microfoonrecht voor spraakzoeken (issue #12). De app neemt zelf nooit geluid op: hij roept alleen de spraakdienst van
+ * het systeem aan (SpeechRecognizer, zie Spraak.kt), en die eist RECORD_AUDIO van de app die hem aanroept. Daarom
+ * vraagt de app dat recht — pas als iemand op de microfoon drukt, en altijd eerst met uitleg. Geweigerd? Dan kan het later opnieuw: via de microfoonknop of Instellingen → Account → Microfoon; heeft
  * Android de vraag geblokkeerd ("Weigeren en niet meer vragen", of 2× geweigerd), dan opent de knop de app-instellingen
  * van het systeem.
  */

@@ -174,14 +174,15 @@ fun ZoekScherm(staat: ZoekStaat, nav: Nav) {
         if (micWasOpen && !Microfoon.open) { kotlinx.coroutines.delay(50); runCatching { micKnop.requestFocus() } }
         micWasOpen = Microfoon.open
     }
+    // oude route: het spraakvenster van het systeem (alleen nog als uitweg vanuit het eigen luistervenster)
     val spraak = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (r.resultCode == Activity.RESULT_OK && !t.isNullOrBlank()) { staat.tekst = t; staat.zoek(ctx) }
     }
     val spraakPrompt = stringResource(R.string.spraak_prompt)
-    val kanSpraak = remember {
-        ctx.packageManager.queryIntentActivities(Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isNotEmpty()
-    }
+    val kanSpraak = remember { Spraak.beschikbaar(ctx) }
+    var luistert by remember { mutableStateOf(false) }
+    fun systeemSpraak() = runCatching { spraak.launch(Spraak.verzoek(ctx, spraakPrompt)) }
 
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val breedte = breedteVoor(maxWidth.value)
@@ -236,14 +237,7 @@ fun ZoekScherm(staat: ZoekStaat, nav: Nav) {
                             // eerst het microfoonrecht (met uitleg); sommige spraakdiensten weigeren anders (issue #12)
                             onClick = {
                                 Microfoon.metRecht(ctx) {
-                                    runCatching {
-                                        spraak.launch(
-                                            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Taal.locale.toLanguageTag())
-                                                .putExtra(RecognizerIntent.EXTRA_PROMPT, spraakPrompt),
-                                        )
-                                    }
+                                    if (Spraak.dienst(ctx)) luistert = true else systeemSpraak()
                                 }
                             },
                             modifier = Modifier.size(56.dp).focusRequester(micKnop),
@@ -276,6 +270,14 @@ fun ZoekScherm(staat: ZoekStaat, nav: Nav) {
     var wasOpen by remember { mutableStateOf(false) }
     LaunchedEffect(invoer) { if (wasOpen && !invoer) { delay(16); runCatching { veld.requestFocus() } }; wasOpen = invoer }
     if (invoer) TekstInvoer(stringResource(R.string.zoeken), staat.tekst, sluit = { invoer = false }) { staat.tekst = it; invoer = false; staat.zoek(ctx) }
+    // luistervenster dicht zonder resultaat: focus terug op de microfoon
+    var micTerug by remember { mutableStateOf(false) }
+    LaunchedEffect(luistert) { if (!luistert && micTerug) { micTerug = false; delay(30); runCatching { micKnop.requestFocus() } } }
+    if (luistert) SpraakScherm(
+        sluit = { micTerug = true; luistert = false },
+        typen = { luistert = false; invoer = true },
+        systeem = if (Spraak.venster(ctx)) ({ luistert = false; systeemSpraak() }) else null,
+    ) { t -> luistert = false; staat.tekst = t; staat.zoek(ctx) }
 }
 
 @Composable
@@ -337,6 +339,10 @@ fun TekstInvoer(
     volledig: Boolean = false, verborgen: Boolean = false, icoon: ImageVector = Icons.Filled.Search, hint: String? = null,
     sluit: () -> Unit, klaar: (String) -> Unit,
 ) {
+    // systeemtoetsenbord (issue #13): niet bij het inloggen (volledig), daar blijft het eigen toetsenbord
+    if (!volledig && Instellingen.toetsenbord == Toetsenbord.SYSTEEM) {
+        SysteemInvoer(titel, begin, live, actie, icoon, sluit, klaar); return
+    }
     var tekst by remember { mutableStateOf(begin) }
     val eerste = remember { FocusRequester() }
     var heeftFocus by remember { mutableStateOf(false) }
@@ -345,12 +351,18 @@ fun TekstInvoer(
     var toon by remember { mutableStateOf(false) }    // verborgen tekst even tonen
     fun zet(t: String) { tekst = t; live?.invoke(t) }
     BackHandler { sluit() }
+    val qwerty = Instellingen.toetsenbord == Toetsenbord.QWERTY
     val rijen = when {
+        !volledig && qwerty -> listOf("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm")
         !volledig -> listOf("abcdefghij", "klmnopqrst", "uvwxyz", "1234567890")
         tekens -> listOf("1234567890", "!#$%&*()+=", "-_[]{}<>\\|", ";'\",?^`~:/")
+        qwerty && hoofd -> listOf("1234567890", "QWERTYUIOP", "ASDFGHJKL@", "ZXCVBNM.:/")
+        qwerty -> listOf("1234567890", "qwertyuiop", "asdfghjkl@", "zxcvbnm.:/")
         hoofd -> listOf("ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ.:/@", "1234567890")
         else -> listOf("abcdefghij", "klmnopqrst", "uvwxyz.:/@", "1234567890")
     }
+    // eerste focus op de eerste letter (bij QWERTY staan de cijfers bovenaan)
+    val focusRij = if (qwerty && !tekens) 1 else 0
     Box(
         // volledig (inloggen): dekkend, anders schemert het formulier door de titel heen
         Modifier.fillMaxSize().background(if (volledig) Kleur.achtergrond else Color(0xF00A0A0A)).onFocusChanged { heeftFocus = it.hasFocus }.focusVangen().onPreviewKeyEvent { e ->
@@ -390,7 +402,7 @@ fun TekstInvoer(
             rijen.forEachIndexed { ri, rij ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     rij.forEachIndexed { ci, c ->
-                        Toets(c.toString(), Modifier.weight(1f).then(if (ri == 0 && ci == 0) Modifier.focusRequester(eerste) else Modifier)) { zet(tekst + c) }
+                        Toets(c.toString(), Modifier.weight(1f).then(if (ri == focusRij && ci == 0) Modifier.focusRequester(eerste) else Modifier)) { zet(tekst + c) }
                     }
                     // laatste rij aanvullen tot 10, zodat alles netjes onder elkaar staat
                     repeat(10 - rij.length) { Spacer(Modifier.weight(1f)) }
@@ -418,6 +430,74 @@ fun TekstInvoer(
             delay(if (it == 0) 40L else 25L)
             if (heeftFocus) return@LaunchedEffect
             runCatching { eerste.requestFocus() }
+        }
+    }
+}
+
+/**
+ * Invoer met het toetsenbord van de tv zelf (Gboard e.d.): QWERTY, accenten, cursor. Het tekstveld krijgt meteen focus,
+ * dan opent Android het toetsenbord; de zoek-/klaartoets daarvan of de knop eronder = klaar, Terug sluit.
+ */
+@Composable
+private fun SysteemInvoer(
+    titel: String, begin: String, live: ((String) -> Unit)?, actie: String, icoon: ImageVector, sluit: () -> Unit, klaar: (String) -> Unit,
+) {
+    var waarde by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(begin, androidx.compose.ui.text.TextRange(begin.length))) }
+    val veld = remember { FocusRequester() }
+    var heeftFocus by remember { mutableStateOf(false) }
+    val toetsenbord = androidx.compose.ui.platform.LocalSoftwareKeyboardController.current
+    BackHandler { sluit() }
+    Box(
+        Modifier.fillMaxSize().background(Color(0xF00A0A0A)).onFocusChanged { heeftFocus = it.hasFocus }.focusVangen(),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Column(Modifier.padding(top = 56.dp).width(700.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(titel, style = MaterialTheme.typography.headlineSmall)
+            var veldFocus by remember { mutableStateOf(false) }
+            androidx.compose.foundation.text.BasicTextField(
+                value = waarde,
+                onValueChange = { v -> val oud = waarde.text; waarde = v; if (v.text != oud) live?.invoke(v.text) },
+                singleLine = true,
+                textStyle = MaterialTheme.typography.titleLarge.copy(color = Kleur.tekst),
+                cursorBrush = androidx.compose.ui.graphics.SolidColor(Kleur.primair),
+                keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                    imeAction = if (live == null) androidx.compose.ui.text.input.ImeAction.Search else androidx.compose.ui.text.input.ImeAction.Done,
+                ),
+                keyboardActions = androidx.compose.foundation.text.KeyboardActions(onAny = { toetsenbord?.hide(); klaar(waarde.text) }),
+                modifier = Modifier.fillMaxWidth().focusRequester(veld).onFocusChanged { veldFocus = it.isFocused }
+                    // na Terug is het toetsenbord dicht: OK op het veld opent het weer
+                    .onPreviewKeyEvent { e ->
+                        val n = e.nativeKeyEvent
+                        if (n.keyCode == android.view.KeyEvent.KEYCODE_DPAD_CENTER || (n.keyCode == android.view.KeyEvent.KEYCODE_ENTER && n.device?.keyboardType != android.view.InputDevice.KEYBOARD_TYPE_ALPHABETIC)) {
+                            if (e.type == KeyEventType.KeyUp) toetsenbord?.show()
+                            true
+                        } else false
+                    },
+                decorationBox = { binnen ->
+                    Row(
+                        Modifier.fillMaxWidth().height(56.dp).background(Kleur.vlakHoog, RoundedCornerShape(28.dp))
+                            .border(2.dp, if (veldFocus) Kleur.primair else Kleur.vlak, RoundedCornerShape(28.dp)).padding(horizontal = 24.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(icoon, null, tint = Kleur.zacht)
+                        Spacer(Modifier.width(14.dp))
+                        Box(Modifier.weight(1f)) { binnen() }
+                    }
+                },
+            )
+            Text(stringResource(R.string.tb_systeem_hint), style = MaterialTheme.typography.bodySmall, color = Kleur.zacht)
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Toets(stringResource(R.string.toets_wissen), Modifier.width(160.dp)) { waarde = androidx.compose.ui.text.input.TextFieldValue(""); live?.invoke("") }
+                Toets(actie, Modifier.width(240.dp), hoofd = true) { klaar(waarde.text) }
+            }
+        }
+    }
+    LaunchedEffect(Unit) {
+        repeat(40) {
+            delay(if (it == 0) 40L else 25L)
+            if (heeftFocus) { toetsenbord?.show(); return@LaunchedEffect }
+            runCatching { veld.requestFocus() }
         }
     }
 }

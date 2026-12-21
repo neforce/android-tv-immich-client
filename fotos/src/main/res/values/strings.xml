@@ -605,8 +605,8 @@
     <string name="nieuw_regel">What\'s new</string>
     <string name="nieuw_regel_uitleg">Changes in this version</string>
     <string-array name="wat_nieuw">
-        <item>Seek in videos with just the arrow keys: press ▼ in a video, then ◀ ▶ (hold to go faster). ⏩ ⏪ speed up too</item>
-        <item>Voice search works on more devices (such as the NVIDIA SHIELD). The app now asks for the microphone permission, only for the microphone button in Search: no audio is recorded, stored or sent by the app</item>
+        <item>Voice search has its own listening screen: it now also works when the TV\'s system voice window refuses (as on the NVIDIA SHIELD). The app still records, stores and sends no audio itself</item>
+        <item>New setting Appearance → Keyboard: ABC, QWERTY, or the TV\'s own keyboard (accents, cursor) for search and filters</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -645,4 +645,20 @@
         <item>Your speech is recognized by the TV\'s own voice service (usually Google), under that service\'s privacy terms. This app does not record, store or send any audio: it only receives the recognized text and uses it as a search on your own Immich server.</item>
         <item>Without this permission everything else works as before; you can always type your search.</item>
     </string-array>
+    <!-- Spraakzoeken via SpeechRecognizer (issue #12) en toetsenbordkeuze (issue #13) -->
+    <string name="spraak_verwerken">One moment…</string>
+    <string name="spraak_niets">Didn\'t catch that</string>
+    <string name="spraak_net">No connection to the speech service</string>
+    <string name="spraak_audio">The microphone is not available</string>
+    <string name="spraak_fout">The speech service of this device refused (error %1$d)</string>
+    <string name="spraak_opnieuw">Try again</string>
+    <string name="spraak_typen">Type instead</string>
+    <string name="spraak_systeem">Use the system voice input</string>
+    <string name="toetsenbord">Keyboard</string>
+    <string name="tb_abc">ABC</string>
+    <string name="tb_qwerty">QWERTY</string>
+    <string name="tb_systeem">System</string>
+    <string name="tb_eigen_uitleg">Search and filters use the app\'s own on-screen keyboard</string>
+    <string name="tb_systeem_uitleg">Search and filters open the TV\'s own keyboard (accents, cursor); signing in keeps the app\'s keyboard</string>
+    <string name="tb_systeem_hint">Type with the TV\'s keyboard; OK on the field opens it again. Back closes it.</string>
 </resources>
