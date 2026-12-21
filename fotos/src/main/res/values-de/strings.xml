@@ -305,7 +305,7 @@
     <string name="t_info_paneel">Info (Kamera, Ort, Karte)</string>
     <string name="t_ok_info">OK bei offener Info</string>
     <string name="t_ok_info_wat">auf der Weltkarte zeigen (Foto mit Standort)</string>
-    <string name="t_spoel_viewer">10 Fotos zurück / weiter; im Video 10 s</string>
+    <string name="t_spoel_viewer">10 Fotos zurück / weiter; im Video spulen (halten = schneller)</string>
     <string name="t_sluiten">schließen</string>
     <string name="tg_kaart">Weltkarte</string>
     <string name="t_kaart_pijlen">Gruppe wählen, oder die Karte verschieben</string>
@@ -588,7 +588,8 @@
     <string name="nieuw_regel">Was ist neu</string>
     <string name="nieuw_regel_uitleg">Änderungen in dieser Version</string>
     <string-array name="wat_nieuw">
-        <item>Anmeldung direkt am Fernseher, ohne Handy: wenn das Handy den Fernseher nicht erreicht (Gast-WLAN, VPN, Android in einer virtuellen Maschine)</item>
+        <item>In Videos nur mit den Pfeiltasten spulen: im Video ▼ drücken, dann ◀ ▶ (halten = schneller). Auch ⏩ ⏪ werden schneller</item>
+        <item>Die Sprachsuche funktioniert auf mehr Geräten (z. B. NVIDIA SHIELD). Dafür fragt die App nach der Mikrofon-Berechtigung, nur für die Mikrofontaste in der Suche: Die App nimmt selbst keinen Ton auf und speichert oder sendet nichts</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -607,4 +608,24 @@
     <string name="fout_http_publiek">Dein Passwort würde unverschlüsselt über das Internet an %s gehen (http). Verwende die https-Adresse deines Servers oder verbinde mit einem vorhandenen API-Schlüssel.</string>
     <string name="waarschuwing_http">Hinweis: Die Verbindung zu %s ist nicht verschlüsselt (http), der Schlüssel wird bei jeder Anfrage unverschlüsselt übertragen. Verwende besser https.</string>
     <string name="koppel_al_bezig">Es läuft bereits ein Verbindungsversuch. Warte kurz und versuche es erneut.</string>
+
+    <!-- Microfoon voor spraakzoeken (issue #12) en spoelen in video (issue #11) -->
+    <string name="mic_titel">Mikrofon für die Sprachsuche</string>
+    <string name="mic_stand_aan">Erlaubt</string>
+    <string name="mic_stand_uit">Nicht erlaubt – Tippen geht immer</string>
+    <string name="mic_intrekken">Berechtigung wieder entziehen: App-Einstellungen des Systems öffnen (Berechtigungen → Mikrofon).</string>
+    <string name="mic_geblokkeerd">Android fragt nach \'Ablehnen und nicht mehr fragen\' (oder nach zweimaligem Ablehnen) nicht mehr. Erlauben kannst du es trotzdem in den App-Einstellungen des Systems: Berechtigungen → Mikrofon.</string>
+    <string name="mic_geweigerd">Nicht erlaubt. Du kannst das jederzeit ändern: Mikrofon erneut drücken oder Einstellungen → Konto → Mikrofon für die Sprachsuche.</string>
+    <string name="mic_app_instellingen">App-Einstellungen öffnen</string>
+    <string name="mic_toestaan">Mikrofon erlauben</string>
+    <string name="mic_niet_nu">Nicht jetzt</string>
+    <string name="spoel_hint">"◀ ▶ spulen (halten = schneller)   ·   OK dorthin   ·   ▼ fertig"</string>
+    <string name="t_video_omlaag">▼ im Video</string>
+    <string name="t_video_omlaag_wat">Spulleiste: ◀ ▶ spulen (halten = schneller), OK = dorthin, ▼ oder Zurück = fertig</string>
+    <string-array name="mic_uitleg">
+        <item>Neu in diesem Update: Die App fragt nach der Mikrofon-Berechtigung (RECORD_AUDIO). Sie wird nur für die Mikrofontaste in der Suche verwendet.</item>
+        <item>Zugehört wird erst, wenn du diese Taste drückst, und es endet, sobald du aufhörst zu sprechen. Die App hört nie im Hintergrund mit.</item>
+        <item>Deine Sprache wird vom Sprachdienst des Fernsehers selbst erkannt (meist Google), nach dessen Datenschutzbestimmungen. Diese App nimmt selbst nichts auf, speichert nichts und sendet keinen Ton: Sie erhält nur den erkannten Text und sucht damit auf deinem eigenen Immich-Server.</item>
+        <item>Ohne diese Berechtigung funktioniert alles andere wie bisher; Tippen geht immer.</item>
+    </string-array>
 </resources>

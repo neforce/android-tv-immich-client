@@ -305,7 +305,7 @@
     <string name="t_info_paneel">info (camera, plaats, kaart)</string>
     <string name="t_ok_info">OK bij info</string>
     <string name="t_ok_info_wat">toon op de wereldkaart (foto met plek)</string>
-    <string name="t_spoel_viewer">10 foto\'s terug / verder; in een video 10 s</string>
+    <string name="t_spoel_viewer">10 foto\'s terug / verder; in een video spoelen (vasthouden = sneller)</string>
     <string name="t_sluiten">sluiten</string>
     <string name="tg_kaart">Wereldkaart</string>
     <string name="t_kaart_pijlen">groep kiezen, of de kaart schuiven</string>
@@ -588,7 +588,8 @@
     <string name="nieuw_regel">Wat is er nieuw</string>
     <string name="nieuw_regel_uitleg">Wijzigingen in deze versie</string>
     <string-array name="wat_nieuw">
-        <item>Inloggen op de tv zelf, zonder telefoon: voor als de telefoon de tv niet kan bereiken (gastnetwerk, VPN, Android in een virtuele machine)</item>
+        <item>Spoelen in video\'s met alleen de pijltjes: druk ▼ in een video en dan ◀ ▶ (vasthouden = sneller). Ook ⏩ ⏪ versnellen nu</item>
+        <item>Spraakzoeken werkt op meer apparaten (zoals de NVIDIA SHIELD). De app vraagt daarom om het microfoonrecht, alleen voor de microfoonknop bij Zoeken: de app neemt zelf geen geluid op en bewaart of verstuurt niets</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -607,4 +608,24 @@
     <string name="fout_http_publiek">Je wachtwoord zou onversleuteld over het internet naar %s gaan (http). Gebruik het https-adres van je server, of koppel met een bestaande API-sleutel.</string>
     <string name="waarschuwing_http">Let op: de verbinding met %s is niet versleuteld (http), dus de sleutel gaat bij elk verzoek onversleuteld mee. Gebruik liever https.</string>
     <string name="koppel_al_bezig">Er loopt al een koppelpoging. Wacht even en probeer het opnieuw.</string>
+
+    <!-- Microfoon voor spraakzoeken (issue #12) en spoelen in video (issue #11) -->
+    <string name="mic_titel">Microfoon voor spraakzoeken</string>
+    <string name="mic_stand_aan">Toegestaan</string>
+    <string name="mic_stand_uit">Niet toegestaan – typen werkt altijd</string>
+    <string name="mic_intrekken">Recht weer intrekken: open de app-instellingen van het systeem (Rechten → Microfoon).</string>
+    <string name="mic_geblokkeerd">Android vraagt het niet meer na \'Weigeren en niet meer vragen\' (of na twee keer weigeren). Je kunt het nog wel toestaan in de app-instellingen van het systeem: Rechten → Microfoon.</string>
+    <string name="mic_geweigerd">Niet toegestaan. Je kunt dit altijd nog veranderen: druk opnieuw op de microfoon, of ga naar Instellingen → Account → Microfoon voor spraakzoeken.</string>
+    <string name="mic_app_instellingen">App-instellingen openen</string>
+    <string name="mic_toestaan">Microfoon toestaan</string>
+    <string name="mic_niet_nu">Niet nu</string>
+    <string name="spoel_hint">"◀ ▶ spoelen (vasthouden = sneller)   ·   OK daarheen   ·   ▼ klaar"</string>
+    <string name="t_video_omlaag">▼ in een video</string>
+    <string name="t_video_omlaag_wat">spoelbalk: ◀ ▶ spoelen (vasthouden = sneller), OK = daarheen, ▼ of Terug = klaar</string>
+    <string-array name="mic_uitleg">
+        <item>Nieuw in deze update: de app vraagt om het microfoonrecht (RECORD_AUDIO). Dat is alleen voor de microfoonknop bij Zoeken.</item>
+        <item>Er wordt pas geluisterd als je op die knop drukt, en het stopt zodra je klaar bent met praten. De app luistert nooit op de achtergrond.</item>
+        <item>Je spraak wordt herkend door de spraakdienst van de tv zelf (meestal Google), onder de privacyvoorwaarden van die dienst. Deze app neemt zelf geen geluid op, bewaart niets en verstuurt geen geluid: hij krijgt alleen de herkende tekst en zoekt daarmee op je eigen Immich-server.</item>
+        <item>Zonder dit recht werkt al het andere zoals altijd; typen kan altijd.</item>
+    </string-array>
 </resources>

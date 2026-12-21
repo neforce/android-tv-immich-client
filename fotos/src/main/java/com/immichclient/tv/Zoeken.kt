@@ -167,6 +167,13 @@ fun ZoekScherm(staat: ZoekStaat, nav: Nav) {
     val ctx = LocalContext.current
     var invoer by remember { mutableStateOf(false) }
     val veld = remember { FocusRequester() }
+    val micKnop = remember { FocusRequester() }
+    // microfoon-uitleg dicht: focus terug op de microfoonknop (anders pakt de inhoud het eerste element = het zoekveld)
+    var micWasOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(Microfoon.open) {
+        if (micWasOpen && !Microfoon.open) { kotlinx.coroutines.delay(50); runCatching { micKnop.requestFocus() } }
+        micWasOpen = Microfoon.open
+    }
     val spraak = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
         val t = r.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
         if (r.resultCode == Activity.RESULT_OK && !t.isNullOrBlank()) { staat.tekst = t; staat.zoek(ctx) }
@@ -226,17 +233,20 @@ fun ZoekScherm(staat: ZoekStaat, nav: Nav) {
                             }
                         }
                         if (kanSpraak) Surface(
+                            // eerst het microfoonrecht (met uitleg); sommige spraakdiensten weigeren anders (issue #12)
                             onClick = {
-                                runCatching {
-                                    spraak.launch(
-                                        Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
-                                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
-                                            .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Taal.locale.toLanguageTag())
-                                            .putExtra(RecognizerIntent.EXTRA_PROMPT, spraakPrompt),
-                                    )
+                                Microfoon.metRecht(ctx) {
+                                    runCatching {
+                                        spraak.launch(
+                                            Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH)
+                                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                                                .putExtra(RecognizerIntent.EXTRA_LANGUAGE, Taal.locale.toLanguageTag())
+                                                .putExtra(RecognizerIntent.EXTRA_PROMPT, spraakPrompt),
+                                        )
+                                    }
                                 }
                             },
-                            modifier = Modifier.size(56.dp),
+                            modifier = Modifier.size(56.dp).focusRequester(micKnop),
                             shape = ClickableSurfaceDefaults.shape(RoundedCornerShape(28.dp)),
                             colors = ClickableSurfaceDefaults.colors(containerColor = Kleur.vlakHoog, focusedContainerColor = Kleur.primair, focusedContentColor = Kleur.opPrimair),
                         ) { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Icon(Icons.Filled.Mic, stringResource(R.string.spraak)) } }

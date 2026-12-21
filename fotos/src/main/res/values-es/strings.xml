@@ -315,7 +315,7 @@
     <string name="t_info_paneel">información (cámara, lugar, mapa)</string>
     <string name="t_ok_info">OK con la información</string>
     <string name="t_ok_info_wat">ver en el mapa del mundo (foto con ubicación)</string>
-    <string name="t_spoel_viewer">10 fotos atrás / adelante; en un vídeo 10 s</string>
+    <string name="t_spoel_viewer">10 fotos atrás / adelante; en un vídeo: avanzar/retroceder (mantener = más rápido)</string>
     <string name="t_sluiten">cerrar</string>
     <string name="tg_kaart">Mapa del mundo</string>
     <string name="t_kaart_pijlen">elegir un grupo, o mover el mapa</string>
@@ -599,7 +599,8 @@
     <string name="nieuw_regel">Novedades</string>
     <string name="nieuw_regel_uitleg">Cambios en esta versión</string>
     <string-array name="wat_nieuw">
-        <item>Inicio de sesión en el propio televisor, sin móvil: para cuando el móvil no puede llegar al televisor (wifi de invitados, VPN, Android en una máquina virtual)</item>
+        <item>Avanza o retrocede en los vídeos solo con las flechas: pulsa ▼ en un vídeo y luego ◀ ▶ (mantener = más rápido). ⏩ ⏪ también aceleran</item>
+        <item>La búsqueda por voz funciona en más dispositivos (como la NVIDIA SHIELD). Por eso la app pide el permiso del micrófono, solo para el botón del micrófono en Buscar: la app no graba, guarda ni envía ningún audio</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -618,4 +619,24 @@
     <string name="fout_http_publiek">Tu contraseña viajaría sin cifrar por internet hasta %s (http). Usa la dirección https de tu servidor o conéctate con una clave API existente.</string>
     <string name="waarschuwing_http">Atención: la conexión con %s no está cifrada (http), así que la clave viaja sin cifrar en cada petición. Mejor usa https.</string>
     <string name="koppel_al_bezig">Ya hay un intento de conexión en curso. Espera un momento y vuelve a intentarlo.</string>
+
+    <!-- Microfoon voor spraakzoeken (issue #12) en spoelen in video (issue #11) -->
+    <string name="mic_titel">Micrófono para la búsqueda por voz</string>
+    <string name="mic_stand_aan">Permitido</string>
+    <string name="mic_stand_uit">No permitido – escribir siempre funciona</string>
+    <string name="mic_intrekken">Para retirar el permiso: abre los ajustes de la app en el sistema (Permisos → Micrófono).</string>
+    <string name="mic_geblokkeerd">Android ya no lo pregunta tras «Rechazar y no volver a preguntar» (o tras dos rechazos). Aun así puedes permitirlo en los ajustes de la app del sistema: Permisos → Micrófono.</string>
+    <string name="mic_geweigerd">No permitido. Puedes cambiarlo cuando quieras: pulsa de nuevo el micrófono o ve a Ajustes → Cuenta → Micrófono para la búsqueda por voz.</string>
+    <string name="mic_app_instellingen">Abrir ajustes de la app</string>
+    <string name="mic_toestaan">Permitir micrófono</string>
+    <string name="mic_niet_nu">Ahora no</string>
+    <string name="spoel_hint">"◀ ▶ avanzar/retroceder (mantener = más rápido)   ·   OK ir allí   ·   ▼ listo"</string>
+    <string name="t_video_omlaag">▼ en un vídeo</string>
+    <string name="t_video_omlaag_wat">barra de progreso: ◀ ▶ avanzar/retroceder (mantener = más rápido), OK = ir allí, ▼ o Atrás = listo</string>
+    <string-array name="mic_uitleg">
+        <item>Novedad en esta actualización: la app pide el permiso del micrófono (RECORD_AUDIO). Solo se usa para el botón del micrófono en Buscar.</item>
+        <item>Solo escucha cuando pulsas ese botón y se detiene en cuanto terminas de hablar. La app nunca escucha en segundo plano.</item>
+        <item>Tu voz la reconoce el servicio de voz del propio televisor (normalmente Google), según las condiciones de privacidad de ese servicio. Esta app no graba, guarda ni envía ningún audio: solo recibe el texto reconocido y lo usa para buscar en tu propio servidor Immich.</item>
+        <item>Sin este permiso todo lo demás funciona como siempre; siempre puedes escribir tu búsqueda.</item>
+    </string-array>
 </resources>

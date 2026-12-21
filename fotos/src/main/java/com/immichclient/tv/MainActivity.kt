@@ -382,7 +382,7 @@ private fun FotosApp(finish: () -> Unit, herstart: () -> Unit, testIndex: Int = 
         // element geven = de lade (klapt kort open). Daarom is de lade tijdens de wissel niet focusbaar; het nieuwe
         // scherm pakt zijn focus zelf. De eerste compositie met een nieuw scherm telt al mee (`nieuw`), vóór de effect.
         // popups (nieuw in deze versie, update, rechten) tellen ook als wissel: sluiten ze, dan gaat de focus terug naar de inhoud
-        val popup = Update.nieuwsOpen || Update.open || Rechten.open || Lagen.open > 0
+        val popup = Update.nieuwsOpen || Update.open || Rechten.open || Microfoon.open || Lagen.open > 0
         val wisselSleutel = Triple(scherm, kijker != null, popup)
         val laatsteSleutel = remember { androidx.compose.runtime.mutableStateOf(wisselSleutel) }
         val wisselt = remember { androidx.compose.runtime.mutableStateOf(false) }
@@ -470,6 +470,7 @@ private fun FotosApp(finish: () -> Unit, herstart: () -> Unit, testIndex: Int = 
         }
         if (toetsen && kijker == null) ToetsenOverzicht { toetsen = false }
         if (Rechten.open && kijker == null) RechtenScherm(opnieuwKoppelen = { Rechten.open = false; instellen = true }) { Rechten.open = false }
+        if (Microfoon.open && kijker == null) MicrofoonScherm { Microfoon.open = false }
         if (Update.nieuwsOpen && kijker == null) NieuwsScherm { Update.nieuwsOpen = false }
         else if (Update.open && kijker == null) UpdateScherm { Update.open = false }
         kijker?.let { (k, raster, naTerug) ->

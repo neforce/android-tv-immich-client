@@ -315,7 +315,7 @@
     <string name="t_info_paneel">infos (appareil, lieu, carte)</string>
     <string name="t_ok_info">OK avec les infos</string>
     <string name="t_ok_info_wat">voir sur la carte du monde (photo géolocalisée)</string>
-    <string name="t_spoel_viewer">10 photos en arrière / en avant ; dans une vidéo 10 s</string>
+    <string name="t_spoel_viewer">10 photos en arrière / en avant ; dans une vidéo : avancer/reculer (maintenir = plus vite)</string>
     <string name="t_sluiten">fermer</string>
     <string name="tg_kaart">Carte du monde</string>
     <string name="t_kaart_pijlen">choisir un groupe, ou déplacer la carte</string>
@@ -599,7 +599,8 @@
     <string name="nieuw_regel">Nouveautés</string>
     <string name="nieuw_regel_uitleg">Changements de cette version</string>
     <string-array name="wat_nieuw">
-        <item>Connexion directement sur le téléviseur, sans téléphone : quand le téléphone ne peut pas joindre le téléviseur (Wi-Fi invité, VPN, Android dans une machine virtuelle)</item>
+        <item>Avancer ou reculer dans une vidéo avec les seules flèches : appuyez sur ▼ dans une vidéo, puis ◀ ▶ (maintenir = plus vite). ⏩ ⏪ accélèrent aussi</item>
+        <item>La recherche vocale fonctionne sur plus d\'appareils (comme la NVIDIA SHIELD). L\'application demande donc l\'autorisation du micro, uniquement pour le bouton micro de la recherche : elle n\'enregistre, ne conserve et n\'envoie aucun son</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -618,4 +619,24 @@
     <string name="fout_http_publiek">Votre mot de passe passerait en clair sur Internet vers %s (http). Utilisez l\'adresse https de votre serveur, ou connectez-vous avec une clé API existante.</string>
     <string name="waarschuwing_http">Attention : la connexion à %s n\'est pas chiffrée (http), la clé circule donc en clair à chaque requête. Utilisez plutôt https.</string>
     <string name="koppel_al_bezig">Une tentative de connexion est déjà en cours. Patientez un instant et réessayez.</string>
+
+    <!-- Microfoon voor spraakzoeken (issue #12) en spoelen in video (issue #11) -->
+    <string name="mic_titel">Micro pour la recherche vocale</string>
+    <string name="mic_stand_aan">Autorisé</string>
+    <string name="mic_stand_uit">Non autorisé – la saisie au clavier fonctionne toujours</string>
+    <string name="mic_intrekken">Pour retirer l\'autorisation : ouvrez les paramètres de l\'application dans le système (Autorisations → Micro).</string>
+    <string name="mic_geblokkeerd">Android ne pose plus la question après « Refuser et ne plus demander » (ou après deux refus). Vous pouvez quand même l\'autoriser dans les paramètres de l\'application du système : Autorisations → Micro.</string>
+    <string name="mic_geweigerd">Non autorisé. Vous pouvez changer d\'avis à tout moment : appuyez de nouveau sur le micro, ou allez dans Paramètres → Compte → Micro pour la recherche vocale.</string>
+    <string name="mic_app_instellingen">Ouvrir les paramètres de l\'app</string>
+    <string name="mic_toestaan">Autoriser le micro</string>
+    <string name="mic_niet_nu">Pas maintenant</string>
+    <string name="spoel_hint">"◀ ▶ avancer/reculer (maintenir = plus vite)   ·   OK y aller   ·   ▼ terminé"</string>
+    <string name="t_video_omlaag">▼ dans une vidéo</string>
+    <string name="t_video_omlaag_wat">barre de lecture : ◀ ▶ avancer/reculer (maintenir = plus vite), OK = y aller, ▼ ou Retour = terminé</string>
+    <string-array name="mic_uitleg">
+        <item>Nouveau dans cette mise à jour : l\'application demande l\'autorisation du micro (RECORD_AUDIO). Elle sert uniquement au bouton micro de la recherche.</item>
+        <item>L\'écoute ne commence que lorsque vous appuyez sur ce bouton et s\'arrête dès que vous avez fini de parler. L\'application n\'écoute jamais en arrière-plan.</item>
+        <item>Votre voix est reconnue par le service vocal du téléviseur lui-même (généralement Google), selon les conditions de confidentialité de ce service. Cette application n\'enregistre, ne conserve et n\'envoie aucun son : elle reçoit seulement le texte reconnu et l\'utilise pour chercher sur votre propre serveur Immich.</item>
+        <item>Sans cette autorisation, tout le reste fonctionne comme avant ; vous pouvez toujours taper votre recherche.</item>
+    </string-array>
 </resources>

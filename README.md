@@ -16,9 +16,9 @@ A fast, remote-friendly client for [Immich](https://immich.app) for Android TV b
 - **Timeline**: your entire library grouped by month and day, in a justified grid like Immich itself. Thumbnails start as blurred [ThumbHash](https://evanw.github.io/thumbhash/) previews and load month by month while you scroll, so even libraries with 100,000+ items stay smooth.
 - **Memories**: "On this day" cards at the top of the timeline and a dedicated Memories screen for the past week, played as a slideshow.
 - **Birthdays**: when someone with a birth date in Immich has a birthday, a card with confetti appears at the top of the timeline with their photos from that day in earlier years (stays for a few days, adjustable).
-- **Viewer**: full-screen photos and videos, a blurred backdrop instead of black bars, an info panel (date, people, albums, place, camera and lens), and an animated country map with the location of the photo. The album(s) a photo belongs to are shown with it, also when you browse a person or the timeline.
+- **Viewer**: full-screen photos and videos, a blurred backdrop instead of black bars, an info panel (date, people, albums, place, camera and lens), and an animated country map with the location of the photo. Seek in videos with just the arrow keys (▼, then ◀ ▶; hold to go faster), so remotes without ⏩ ⏪ work too. The album(s) a photo belongs to are shown with it, also when you browse a person or the timeline.
 - **Slideshow**: adjustable interval, optional Ken Burns zoom, chronological or shuffled, fade or slide transitions. Can run with nothing but the photo on screen (no text, no progress ring).
-- **Search**: Immich smart search ("beach", "birthday cake", "dog in the snow"), text in photos (OCR) and file names, with a built-in on-screen keyboard and voice search.
+- **Search**: Immich smart search ("beach", "birthday cake", "dog in the snow"), text in photos (OCR) and file names, with a built-in on-screen keyboard and voice search. Voice search asks for the microphone permission the first time you press the microphone button (see [Microphone](#microphone)).
 - **Explore**: people (faces) and places.
 - **Albums**: sort by recent activity, newest photos, name or size, filter shared albums, search by name.
 - **Folders**: browse your photos the way they are stored on disk, including external libraries (Immich folder view), with a slideshow per folder.
@@ -97,8 +97,9 @@ The receiver requires the `DUMP` permission, so only the adb shell can send it, 
 | Timeline, albums, search | **Play/Pause** | Start a slideshow from the selected photo |
 | Viewer | **◀ ▶** | Previous / next photo |
 | Viewer | **OK** | Start / stop the slideshow (videos: pause) |
-| Viewer | **▲ ▼** | Info panel |
-| Viewer | **⏩ / ⏪** | 10 photos forward / back (videos: seek 10 s) |
+| Viewer | **▲ ▼** | Info panel (in a video: **▲** or INFO) |
+| Viewer | **▼** in a video | Seek bar: **◀ ▶** seek (hold = faster), **OK** go there, **▼** or **Back** done |
+| Viewer | **⏩ / ⏪** | 10 photos forward / back (videos: seek, hold = faster) |
 | World map | **◀ ▶ ▲ ▼** | Select the next cluster in that direction, or pan |
 | World map | **OK** | Zoom in on the cluster; open the photos at the deepest level |
 | World map | **OK (long press)** | Show all photos of the cluster |
@@ -138,7 +139,16 @@ The first line, **Show settings**, switches between **Basic** (the settings most
 | | Accent colour | blue / green / orange / pink / purple / grey |
 | | App name and icon | four variants for the launcher |
 | Storage | Clear image cache | |
-| Account | Server, signed in as, key permissions, connect again, disconnect | |
+| Account | Server, signed in as, key permissions, microphone for voice search, connect again, disconnect | |
+
+## Microphone
+
+Since 2.12 the app declares the microphone permission (`RECORD_AUDIO`). It is used only for the microphone button in Search: some voice services (such as the Google app on the NVIDIA SHIELD) refuse voice input for an app without it.
+
+- The app never records audio itself. It starts the TV's own voice input; that service (usually Google) recognises your speech under its own privacy terms, and the app only receives the recognised text, which it sends as a search to your own Immich server.
+- Listening only starts when you press the microphone button. The app asks for the permission at that moment, after a short explanation, never at start-up.
+- Declined? Press the microphone again, or go to **Settings → Account → Microphone for voice search**. If Android no longer asks (after *Don't allow and don't ask again*), that screen opens the app's system settings, where you can allow it under Permissions → Microphone.
+- Without the permission everything else works; you can always type.
 
 ## Screensaver
 

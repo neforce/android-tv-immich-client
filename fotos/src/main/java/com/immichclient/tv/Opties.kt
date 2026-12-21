@@ -122,6 +122,8 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
         runCatching { eerste.requestFocus() }
     }
     LaunchedEffect(bevestig) { if (bevestig) { delay(6000); bevestig = false } }
+    val kanSpraak = remember { ctx.packageManager.queryIntentActivities(android.content.Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH), 0).isNotEmpty() }
+    val micAan = remember(Microfoon.open) { Microfoon.toegestaan(ctx) }
     val uitAan = listOf(stringResource(R.string.uit), stringResource(R.string.aan))
     // basis = de instellingen die de meeste mensen zoeken; "alle" toont ook de rest (per apparaat onthouden)
     val alles = Instellingen.alleInstellingen
@@ -282,6 +284,10 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
                 else -> stringResource(R.string.rechten_mist_kort, mist.joinToString(", "))
             }
             Actie(stringResource(R.string.rechten_titel), stand) { Rechten.open = true; scope.launch { Rechten.controleer() } }
+        }
+        // microfoon voor spraakzoeken: hier kun je hem later alsnog toestaan (of zien hoe je hem intrekt)
+        if (kanSpraak) item {
+            Actie(stringResource(R.string.mic_titel), stringResource(if (micAan) R.string.mic_stand_aan else R.string.mic_stand_uit)) { Microfoon.open = true }
         }
         item { Actie(stringResource(R.string.opnieuw_koppelen), stringResource(R.string.opnieuw_koppelen_uitleg)) { opnieuwKoppelen() } }
         item {
@@ -446,6 +452,7 @@ fun ToetsenOverzicht(sluit: () -> Unit) {
                         R.string.t_info_toets to R.string.t_info_paneel,
                         R.string.t_ok_info to R.string.t_ok_info_wat,
                         R.string.t_spoel to R.string.t_spoel_viewer,
+                        R.string.t_video_omlaag to R.string.t_video_omlaag_wat,
                         R.string.t_terug to R.string.t_sluiten,
                     ))
                     ToetsGroep(R.string.tg_kaart, listOf(

@@ -319,7 +319,7 @@
     <string name="t_info_paneel">info (camera, place, map)</string>
     <string name="t_ok_info">OK with info open</string>
     <string name="t_ok_info_wat">show on the world map (photo with a location)</string>
-    <string name="t_spoel_viewer">10 photos back / forward; in a video 10 s</string>
+    <string name="t_spoel_viewer">10 photos back / forward; in a video: seek (hold = faster)</string>
     <string name="t_sluiten">close</string>
     <string name="tg_kaart">World map</string>
     <string name="t_kaart_pijlen">select a group, or pan the map</string>
@@ -605,7 +605,8 @@
     <string name="nieuw_regel">What\'s new</string>
     <string name="nieuw_regel_uitleg">Changes in this version</string>
     <string-array name="wat_nieuw">
-        <item>Sign in on the TV itself, without a phone: for when the phone can\'t reach the TV (guest Wi-Fi, VPN, Android in a virtual machine)</item>
+        <item>Seek in videos with just the arrow keys: press ▼ in a video, then ◀ ▶ (hold to go faster). ⏩ ⏪ speed up too</item>
+        <item>Voice search works on more devices (such as the NVIDIA SHIELD). The app now asks for the microphone permission, only for the microphone button in Search: no audio is recorded, stored or sent by the app</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->
@@ -624,4 +625,24 @@
     <string name="fout_http_publiek">Your password would travel unencrypted over the internet to %s (http). Use the https address of your server, or connect with an existing API key.</string>
     <string name="waarschuwing_http">Note: the connection to %s is not encrypted (http), so the key travels unencrypted with every request. Preferably use https.</string>
     <string name="koppel_al_bezig">A connection attempt is already in progress. Wait a moment and try again.</string>
+
+    <!-- Microfoon voor spraakzoeken (issue #12) en spoelen in video (issue #11) -->
+    <string name="mic_titel">Microphone for voice search</string>
+    <string name="mic_stand_aan">Allowed</string>
+    <string name="mic_stand_uit">Not allowed – typing always works</string>
+    <string name="mic_intrekken">To take the permission back: open the app settings of the system (Permissions → Microphone).</string>
+    <string name="mic_geblokkeerd">Android no longer asks after \'Don\'t allow and don\'t ask again\' (or after declining twice). You can still allow it in the app settings of the system: Permissions → Microphone.</string>
+    <string name="mic_geweigerd">Not allowed. You can change this any time: press the microphone again, or go to Settings → Account → Microphone for voice search.</string>
+    <string name="mic_app_instellingen">Open app settings</string>
+    <string name="mic_toestaan">Allow microphone</string>
+    <string name="mic_niet_nu">Not now</string>
+    <string name="spoel_hint">"◀ ▶ seek (hold = faster)   ·   OK go there   ·   ▼ done"</string>
+    <string name="t_video_omlaag">▼ in a video</string>
+    <string name="t_video_omlaag_wat">seek bar: ◀ ▶ seek (hold = faster), OK = go there, ▼ or Back = done</string>
+    <string-array name="mic_uitleg">
+        <item>New in this update: the app asks for the microphone permission (RECORD_AUDIO). It is used only for the microphone button in Search.</item>
+        <item>Listening starts only when you press that button and stops when you stop talking. The app never listens in the background.</item>
+        <item>Your speech is recognized by the TV\'s own voice service (usually Google), under that service\'s privacy terms. This app does not record, store or send any audio: it only receives the recognized text and uses it as a search on your own Immich server.</item>
+        <item>Without this permission everything else works as before; you can always type your search.</item>
+    </string-array>
 </resources>

@@ -11,8 +11,13 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <!-- MapLibre kijkt of er netwerk is (ConnectivityReceiver) -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- Alleen voor spraakzoeken (Microfoon.kt): de app neemt zelf niets op, maar sommige spraakdiensten (o.a. de
+         Google-app op de NVIDIA Shield) weigeren de spraakinvoer voor een app zonder dit recht. Gevraagd pas bij de
+         microfoonknop, met uitleg vooraf. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <application

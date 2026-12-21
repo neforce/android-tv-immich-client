@@ -44,6 +44,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.offset
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CameraAlt
@@ -133,6 +136,10 @@ class KijkerStaat(val bron: BeeldBron, start: Int, val titel: String?, diashow: 
     var speeltVideo by mutableStateOf(false)
     var videoFout by mutableStateOf(false)
     var speler: ExoPlayer? = null
+    /** Spoelbalk van een video heeft focus (issue #11): ◀▶ spoelen in plaats van bladeren. ▼ = aan/uit. */
+    var spoel by mutableStateOf(false)
+    /** Gekozen plek tijdens het spoelen (ms), -1 = niets. Pas na loslaten (of OK) echt gezocht: geen seek per stap. */
+    var spoelNaar by mutableLongStateOf(-1L)
     /** volgende foto van de diashow, alvast gekozen (en vooraf geladen) zodra de huidige in beeld staat */
     var diaVolgende = -1
 
@@ -165,7 +172,14 @@ fun Kijker(staat: KijkerStaat, opKaart: ((Asset) -> Unit)? = null, sluit: (Asset
     val ctx = LocalContext.current
     val fr = remember { FocusRequester() }
     val huidig = staat.bron.op(staat.index)
-    BackHandler { if (staat.info) staat.info = false else sluit(staat.bron.op(staat.index)) }
+    BackHandler {
+        when {
+            // Terug in de spoelbalk = annuleren: de gekozen plek vervalt, de video loopt door waar hij was
+            staat.spoel -> { staat.spoelNaar = -1; staat.spoel = false }
+            staat.info -> staat.info = false
+            else -> sluit(staat.bron.op(staat.index))
+        }
+    }
     LaunchedEffect(Unit) { fr.requestFocus() }
     // Tijdens een diashow het scherm aan houden: anders start de systeem-screensaver (op o.a. de Google TV
     // Streamer niet uit te zetten) midden in de diashow. Gepauzeerd of gestopt geldt weer de gewone timeout.
@@ -184,6 +198,32 @@ fun Kijker(staat: KijkerStaat, opKaart: ((Asset) -> Unit)? = null, sluit: (Asset
         staat.index = n
         staat.actief = System.currentTimeMillis()
     }
+
+    // Spoelen (issue #11): elke stap zet alleen de gekozen plek; ~0,7 s na de laatste stap (loslaten) wordt er één keer
+    // gezocht. Afspelen/pauze blijft zoals het was (ExoPlayer houdt playWhenReady bij een seek).
+    // Stapgrootte: kort indrukken = basis (1/20 van de video, 2-10 s); vasthouden versnelt via de toetsherhaling.
+    fun spoelStap(richting: Int, herhaling: Int) {
+        val sp = staat.speler ?: return
+        val duur = sp.duration.takeIf { it > 0 && it != C.TIME_UNSET } ?: return
+        val basis = (duur / 20).coerceIn(2_000L, 10_000L)
+        val stap = when {
+            herhaling == 0 -> basis
+            herhaling < 20 -> basis / 10
+            herhaling < 50 -> basis * 3 / 10
+            else -> maxOf(basis, duur / 150)
+        }
+        val van = if (staat.spoelNaar >= 0) staat.spoelNaar else sp.currentPosition
+        // niet precies op het eind: dan is de video meteen "klaar" (en gaat een diashow door naar de volgende)
+        staat.spoelNaar = (van + richting * stap).coerceIn(0L, (duur - 1_000).coerceAtLeast(0))
+    }
+    fun spoelNu() {
+        val p = staat.spoelNaar
+        if (p >= 0) { staat.speler?.seekTo(p); staat.spoelNaar = -1 }
+    }
+    LaunchedEffect(staat.spoelNaar) { if (staat.spoelNaar >= 0) { delay(700); spoelNu() } }
+    // spoelbalk gaat vanzelf weer uit als je even niets doet; andere foto/video = uit
+    LaunchedEffect(staat.spoel, staat.actief) { if (staat.spoel) { delay(6_000); if (staat.spoelNaar < 0) staat.spoel = false } }
+    LaunchedEffect(staat.index) { staat.spoel = false; staat.spoelNaar = -1 }
 
     // Buren vooraf laden, zuinig: eerst de volgende, dan de vorige, en pas als je blijft nog eentje verder.
     // Niet tijdens een video (de speler heeft het geheugen nodig); previews ≈ 6 MB per stuk als hardware-bitmap.
@@ -220,24 +260,46 @@ fun Kijker(staat: KijkerStaat, opKaart: ((Asset) -> Unit)? = null, sluit: (Asset
         Modifier.fillMaxSize().background(Color.Black).focusRequester(fr).focusable().onPreviewKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val k = e.key.nativeKeyCode
+            val herhaling = e.nativeKeyEvent.repeatCount
+            // een video met speler: ▼ zet de spoelbalk aan/uit, ⏩⏪ spoelen (ook zonder spoelbalk)
+            val video = huidig?.video == true && staat.speler != null
+            if (!video && staat.spoel) { staat.spoel = false; staat.spoelNaar = -1 }
             when (k) {
-                KeyEvent.KEYCODE_DPAD_LEFT -> { staat.diashow = false; ga(-1); true }
-                KeyEvent.KEYCODE_DPAD_RIGHT -> { staat.diashow = false; ga(1); true }
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    val r = if (k == KeyEvent.KEYCODE_DPAD_LEFT) -1 else 1
+                    if (staat.spoel) spoelStap(r, herhaling) else { staat.diashow = false; ga(r) }
+                    staat.actief = System.currentTimeMillis(); true
+                }
                 KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_INFO -> {
-                    staat.info = !staat.info; staat.actief = System.currentTimeMillis(); true
+                    // vasthouden telt niet: anders klapt het paneel/de balk aan en uit
+                    if (herhaling == 0) when {
+                        // ▲ ▼ INFO in de spoelbalk: klaar (een gekozen plek wordt nog gezocht)
+                        staat.spoel -> staat.spoel = false
+                        // ▼ bij een video: spoelbalk (ook vanuit het infopaneel); ▲ en INFO blijven het infopaneel
+                        k == KeyEvent.KEYCODE_DPAD_DOWN && video -> { staat.info = false; staat.spoel = true }
+                        else -> staat.info = !staat.info
+                    }
+                    staat.actief = System.currentTimeMillis(); true
                 }
                 KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE,
                 KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> {
                     val sp = staat.speler
+                    // OK in de spoelbalk met een gekozen plek: meteen daarheen (afspelen/pauze blijft zoals het was)
+                    if (staat.spoel && staat.spoelNaar >= 0 && (k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER)) {
+                        spoelNu(); staat.actief = System.currentTimeMillis(); return@onPreviewKeyEvent true
+                    }
                     // infopaneel open bij een foto met plek: OK springt naar de wereldkaart
                     if (staat.info && opKaart != null && huidig != null && huidig.lat != null) opKaart(huidig)
                     else if (huidig?.video == true && sp != null && !staat.diashow) sp.playWhenReady = !sp.playWhenReady
                     else staat.diashow = !staat.diashow
                     staat.actief = System.currentTimeMillis(); true
                 }
-                // ⏩ / ⏪: in een video 10 s, anders 10 foto's
-                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> { staat.speler?.takeIf { huidig?.video == true }?.let { it.seekTo(it.currentPosition + 10_000) } ?: ga(10); true }
-                KeyEvent.KEYCODE_MEDIA_REWIND -> { staat.speler?.takeIf { huidig?.video == true }?.let { it.seekTo((it.currentPosition - 10_000).coerceAtLeast(0)) } ?: ga(-10); true }
+                // ⏩ / ⏪: in een video spoelen (zelfde stappen en versnelling als de spoelbalk), anders 10 foto's
+                KeyEvent.KEYCODE_MEDIA_FAST_FORWARD, KeyEvent.KEYCODE_MEDIA_REWIND -> {
+                    val r = if (k == KeyEvent.KEYCODE_MEDIA_FAST_FORWARD) 1 else -1
+                    if (video) spoelStap(r, herhaling) else ga(10 * r)
+                    staat.actief = System.currentTimeMillis(); true
+                }
                 else -> false
             }
         },
@@ -283,7 +345,7 @@ fun Kijker(staat: KijkerStaat, opKaart: ((Asset) -> Unit)? = null, sluit: (Asset
         var balk by remember { mutableStateOf(true) }
         LaunchedEffect(staat.actief, staat.index) { balk = true; val ms = Instellingen.balkMs; if (ms > 0) { delay(ms.toLong()); balk = false } }
         AnimatedVisibility(
-            ((balk && !schoon) || staat.info) && huidig != null && !staat.speeltVideo, Modifier.align(Alignment.BottomStart),
+            ((balk && !schoon) || staat.info) && huidig != null && !staat.speeltVideo && !staat.spoel && staat.spoelNaar < 0, Modifier.align(Alignment.BottomStart),
             enter = fadeIn(), exit = fadeOut(),
         ) {
             if (huidig != null) OnderBalk(huidig, staat, metKaart = huidig.lat != null && !huidig.video && kaartMaat > 0f)
@@ -454,14 +516,64 @@ private fun Video(a: Asset, staat: KijkerStaat) {
             Icon(Icons.Filled.VideocamOff, null, Modifier.size(44.dp), tint = Kleur.zacht)
             Text(stringResource(R.string.video_fout), style = MaterialTheme.typography.bodyLarge, color = Kleur.zacht, modifier = Modifier.padding(top = 8.dp))
         }
-        // dun voortgangsbalkje onderin
-        val deel by produceState(0f, speler) {
-            while (true) { val d = speler.duration; value = if (d > 0) speler.currentPosition.toFloat() / d else 0f; delay(250) }
-        }
-        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(4.dp).background(Color(0x33FFFFFF))) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(deel).background(Kleur.primair))
+        VideoBalk(speler, staat, Modifier.align(Alignment.BottomStart))
+    }
+}
+
+/**
+ * Voortgang onderin. Normaal een dun balkje; in de spoelbalk (▼) of tijdens ⏩⏪ dikker, met een knop op de gekozen
+ * plek, "2:35 / 18:42" en een korte hint. Alleen de onderste rand van het beeld: de video blijft vrij.
+ */
+@Composable
+private fun VideoBalk(speler: ExoPlayer, staat: KijkerStaat, modifier: Modifier) {
+    val stand by produceState(0L to 0L, speler) {
+        while (true) {
+            value = speler.currentPosition to speler.duration.takeIf { it != C.TIME_UNSET }.let { (it ?: 0L).coerceAtLeast(0L) }
+            delay(if (staat.spoel) 100 else 250)
         }
     }
+    val (nu, duur) = stand
+    val kiest = staat.spoelNaar >= 0
+    val groot = staat.spoel || kiest
+    val plek = if (kiest) staat.spoelNaar else nu
+    val deel = if (duur > 0) (plek.toFloat() / duur).coerceIn(0f, 1f) else 0f
+    val dikte by animateDpAsState(if (groot) 8.dp else 4.dp, label = "spoeldikte")
+    Column(modifier.fillMaxWidth()) {
+        AnimatedVisibility(groot, enter = fadeIn(), exit = fadeOut()) {
+            Row(Modifier.fillMaxWidth().padding(start = 40.dp, end = 40.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    "${spoelTijd(plek)} / ${spoelTijd(duur)}", style = MaterialTheme.typography.titleMedium, color = Color.White,
+                    modifier = Modifier.background(Color(0xB3000000), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+                Spacer(Modifier.weight(1f))
+                if (staat.spoel) Text(
+                    stringResource(R.string.spoel_hint), style = MaterialTheme.typography.labelMedium, color = Color(0xDDFFFFFF),
+                    modifier = Modifier.background(Color(0x99000000), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 5.dp),
+                )
+            }
+        }
+        // groot: ingesprongen en iets boven de rand (de knop valt anders half buiten beeld); klein: dun balkje op de rand
+        val rand by animateDpAsState(if (groot) 40.dp else 0.dp, label = "spoelrand")
+        BoxWithConstraints(
+            Modifier.fillMaxWidth().padding(start = rand, end = rand, bottom = rand / 2).height(if (groot) 18.dp else dikte),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            Box(Modifier.fillMaxWidth().height(dikte).background(if (groot) Color(0x66FFFFFF) else Color(0x33FFFFFF), RoundedCornerShape(dikte / 2))) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(deel).background(Kleur.primair, RoundedCornerShape(dikte / 2)))
+            }
+            // knop op de gekozen plek
+            if (groot) Box(
+                Modifier.offset(x = (maxWidth * deel - 9.dp).coerceIn(0.dp, maxWidth - 18.dp)).size(18.dp)
+                    .background(Color.White, CircleShape).padding(3.dp).background(Kleur.primair, CircleShape),
+            )
+        }
+    }
+}
+
+/** 2:35, of 1:02:35 bij een uur of langer */
+private fun spoelTijd(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    return if (s >= 3600) "%d:%02d:%02d".format(s / 3600, s / 60 % 60, s % 60) else "%d:%02d".format(s / 60, s % 60)
 }
 
 @Composable

@@ -282,7 +282,7 @@ fun NieuwsScherm(sluit: () -> Unit) {
 }
 
 @Composable
-private fun Venster(titel: String, sub: String?, inhoud: @Composable () -> Unit) {
+internal fun Venster(titel: String, sub: String?, inhoud: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxSize().background(Color(0xF20A0A0A)).focusVangen()
             .onPreviewKeyEvent { e -> e.type == KeyEventType.KeyDown && e.key.nativeKeyCode == KeyEvent.KEYCODE_MENU }
