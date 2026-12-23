@@ -590,6 +590,7 @@
     <string-array name="wat_nieuw">
         <item>Spraakzoeken heeft een eigen luistervenster: het werkt nu ook als het spraakvenster van de tv weigert (zoals op de NVIDIA SHIELD). De app neemt zelf nog steeds geen geluid op en bewaart of verstuurt niets</item>
         <item>Nieuwe instelling Uiterlijk → Toetsenbord: ABC, QWERTY of het toetsenbord van de tv zelf (accenten, cursor) bij zoeken en filteren</item>
+        <item>Naam en icoon wisselen sluit de app niet meer: hij opent opnieuw onder de nieuwe naam, terug in Instellingen</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->

@@ -601,6 +601,7 @@
     <string-array name="wat_nieuw">
         <item>La búsqueda por voz tiene su propia pantalla de escucha: ahora también funciona cuando la ventana de voz del televisor se niega (como en la NVIDIA SHIELD). La app sigue sin grabar, guardar ni enviar audio</item>
         <item>Nuevo ajuste Apariencia → Teclado: ABC, QWERTY o el teclado del propio televisor (acentos, cursor) para la búsqueda y los filtros</item>
+        <item>Cambiar el nombre y el icono ya no cierra la app: se vuelve a abrir con el nuevo nombre, en Ajustes</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->

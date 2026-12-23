@@ -18,7 +18,7 @@ A fast, remote-friendly client for [Immich](https://immich.app) for Android TV b
 - **Birthdays**: when someone with a birth date in Immich has a birthday, a card with confetti appears at the top of the timeline with their photos from that day in earlier years (stays for a few days, adjustable).
 - **Viewer**: full-screen photos and videos, a blurred backdrop instead of black bars, an info panel (date, people, albums, place, camera and lens), and an animated country map with the location of the photo. Seek in videos with just the arrow keys (▼, then ◀ ▶; hold to go faster), so remotes without ⏩ ⏪ work too. The album(s) a photo belongs to are shown with it, also when you browse a person or the timeline.
 - **Slideshow**: adjustable interval, optional Ken Burns zoom, chronological or shuffled, fade or slide transitions. Can run with nothing but the photo on screen (no text, no progress ring).
-- **Search**: Immich smart search ("beach", "birthday cake", "dog in the snow"), text in photos (OCR) and file names, with a built-in on-screen keyboard and voice search. Voice search asks for the microphone permission the first time you press the microphone button (see [Microphone](#microphone)).
+- **Search**: Immich smart search ("beach", "birthday cake", "dog in the snow"), text in photos (OCR) and file names, with a built-in on-screen keyboard (ABC or QWERTY) or the TV's own keyboard, and voice search. Voice search asks for the microphone permission the first time you press the microphone button (see [Microphone](#microphone)).
 - **Explore**: people (faces) and places.
 - **Albums**: sort by recent activity, newest photos, name or size, filter shared albums, search by name.
 - **Folders**: browse your photos the way they are stored on disk, including external libraries (Immich folder view), with a slideshow per folder.
@@ -136,6 +136,7 @@ The first line, **Show settings**, switches between **Basic** (the settings most
 | Appearance | Language | English, Nederlands, Deutsch, Français, Español |
 | | Date format | day first ("Sun 3 Sep 2023") / month first ("Sun, Sep 3, 2023") |
 | | Time format | automatic (follows the language) / 24 hours / 12 hours |
+| | Keyboard | ABC / QWERTY (built-in on-screen keyboard) / system (the TV's own keyboard, e.g. Gboard, with accents and cursor keys; for search and filters, signing in keeps the built-in one) |
 | | Accent colour | blue / green / orange / pink / purple / grey |
 | | App name and icon | four variants for the launcher |
 | Storage | Clear image cache | |
@@ -143,9 +144,9 @@ The first line, **Show settings**, switches between **Basic** (the settings most
 
 ## Microphone
 
-Since 2.12 the app declares the microphone permission (`RECORD_AUDIO`). It is used only for the microphone button in Search: some voice services (such as the Google app on the NVIDIA SHIELD) refuse voice input for an app without it.
+The app declares the microphone permission (`RECORD_AUDIO`). It is used only for the microphone button in Search: the app calls the TV's own speech recognition service (Android `SpeechRecognizer`), and that service requires the permission from the app that calls it. Since 2.13 the app shows its own listening screen instead of the system voice window, which some devices (such as the NVIDIA SHIELD) refuse for other apps.
 
-- The app never records audio itself. It starts the TV's own voice input; that service (usually Google) recognises your speech under its own privacy terms, and the app only receives the recognised text, which it sends as a search to your own Immich server.
+- The app never records audio itself. The TV's speech service (usually Google) listens and recognises your speech under its own privacy terms; the app only receives the recognised text, which it sends as a search to your own Immich server.
 - Listening only starts when you press the microphone button. The app asks for the permission at that moment, after a short explanation, never at start-up.
 - Declined? Press the microphone again, or go to **Settings → Account → Microphone for voice search**. If Android no longer asks (after *Don't allow and don't ask again*), that screen opens the app's system settings, where you can allow it under Permissions → Microphone.
 - Without the permission everything else works; you can always type.

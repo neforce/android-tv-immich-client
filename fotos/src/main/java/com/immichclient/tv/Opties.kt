@@ -98,6 +98,7 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
     val taalRegel = remember { FocusRequester() }
     val datumRegel = remember { FocusRequester() }
     val klokRegel = remember { FocusRequester() }
+    val uiterlijkRegel = remember { FocusRequester() }
     // keuzelijst (albums/personen) dicht: focus terug op die regel (anders pakt Android de lade)
     val albumRegel = remember { FocusRequester() }
     val persoonRegel = remember { FocusRequester() }
@@ -114,7 +115,9 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
         // na een taalwissel (recreate) staat de lijst nog op dezelfde plek: focus terug op de regel Taal, anders de eerste regel
         Taal.focusRegel?.let { r ->
             Taal.focusRegel = null
-            val doel = when (r) { "datum" -> datumRegel; "klok" -> klokRegel; else -> taalRegel }
+            val doel = when (r) { "datum" -> datumRegel; "klok" -> klokRegel; "uiterlijk" -> uiterlijkRegel; else -> taalRegel }
+            // nieuwe activity (naam en icoon): de lijst staat bovenaan, eerst terug naar de oude plek
+            Taal.herstartScroll?.let { (i, o) -> Taal.herstartScroll = null; lijst.scrollToItem(i, o); delay(50) }
             repeat(5) { if (runCatching { doel.requestFocus() }.isSuccess) return@LaunchedEffect; delay(16) }
         }
         // via het tandwieltje bij de screensaver (systeeminstellingen): meteen naar die groep
@@ -260,8 +263,15 @@ fun InstellingenScherm(opnieuwKoppelen: () -> Unit, ontkoppeld: () -> Unit, toet
         }
         if (alles) item {
             val u = Instellingen.uiterlijk
-            Keuzes(stringResource(R.string.naam_icoon), stringResource(R.string.naam_icoon_uitleg, stringResource(u.uitleg)), Uiterlijk.entries.map { stringResource(it.label) }, u.ordinal) {
-                val nieuw = Uiterlijk.entries[it]; Instellingen.uiterlijk = nieuw; nieuw.pasToe(ctx)
+            Keuzes(stringResource(R.string.naam_icoon), stringResource(R.string.naam_icoon_uitleg, stringResource(u.uitleg)), Uiterlijk.entries.map { stringResource(it.label) }, u.ordinal, Modifier.focusRequester(uiterlijkRegel)) {
+                val nieuw = Uiterlijk.entries[it]
+                if (nieuw != Instellingen.uiterlijk) {
+                    Instellingen.uiterlijk = nieuw
+                    // de app start opnieuw via het nieuwe startpunt: terug in Instellingen, op deze regel
+                    Taal.herstartSectie = Sectie.INSTELLINGEN; Taal.focusRegel = "uiterlijk"
+                    Taal.herstartScroll = lijst.firstVisibleItemIndex to lijst.firstVisibleItemScrollOffset
+                    nieuw.pasToe(ctx, generateSequence(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull())
+                }
             }
         }
 

@@ -590,6 +590,7 @@
     <string-array name="wat_nieuw">
         <item>Die Sprachsuche hat ein eigenes Zuhörfenster: Sie funktioniert jetzt auch, wenn das Sprachfenster des Fernsehers ablehnt (wie auf der NVIDIA SHIELD). Die App nimmt weiterhin selbst keinen Ton auf und speichert oder sendet nichts</item>
         <item>Neue Einstellung Darstellung → Tastatur: ABC, QWERTY oder die Tastatur des Fernsehers (Akzente, Cursor) für Suche und Filter</item>
+        <item>Das Ändern von App-Name und Symbol schließt die App nicht mehr: Sie öffnet sich unter dem neuen Namen wieder in den Einstellungen</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->

@@ -146,7 +146,8 @@ object Instellingen {
         // t/m 2.7.2 was de screensaver-kaart alleen aan/uit
         if (!p.contains("dream_kaart_maat$na") && !p.getBoolean("dream_kaart$na", true)) dreamKaart = KaartMaat.UIT
         // het manifest is de waarheid voor naam/icoon (bijv. na een herinstallatie met oude prefs)
-        Uiterlijk.entries.firstOrNull { it.aan(c) }?.let { if (it != uiterlijk) uiterlijk = it }
+        // (de bewaarde keuze wint zolang die aan staat: vlak na een wissel staat de oude alias nog even aan, zie pasToe)
+        if (!uiterlijk.aan(c)) Uiterlijk.entries.firstOrNull { it.aan(c) }?.let { if (it != uiterlijk) uiterlijk = it }
     }
 
     val dreamAlbums get() = lijst(dreamAlbum)
@@ -223,13 +224,33 @@ enum class Uiterlijk(@StringRes val label: Int, val alias: String, @StringRes va
     fun aan(c: Context) = c.packageManager.getComponentEnabledSetting(component(c)) == PackageManager.COMPONENT_ENABLED_STATE_ENABLED ||
         (c.packageManager.getComponentEnabledSetting(component(c)) == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && this == FOTOS)
 
-    /** Deze variant aanzetten (eerst aan, dan de rest uit: er is altijd minstens één startpunt). */
-    fun pasToe(c: Context) {
+    /**
+     * Deze variant aanzetten (eerst aan, dan de rest uit: er is altijd minstens één startpunt). Android ruimt de taak op
+     * die via een startpunt (alias) begon zodra dat uitgezet wordt (issue #14: de app verdween naar het startscherm).
+     * Met [activity] sluit de app daarom zelf de oude taak en start hij meteen een nieuwe via de nieuwe alias; de oude
+     * gaat pas daarna uit. (NEW_TASK + CLEAR_TASK in dezelfde taak hielp niet: de taak blijft aan de oude alias hangen
+     * en werd alsnog opgeruimd, getest.)
+     */
+    fun pasToe(c: Context, activity: android.app.Activity? = null) {
         val pm = c.packageManager
         runCatching {
             pm.setComponentEnabledSetting(component(c), PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP)
-            for (u in entries) if (u != this) pm.setComponentEnabledSetting(u.component(c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
             Log.i("Fotos", "uiterlijk: $name ($alias)")
+        }.onFailure { Log.w("Fotos", "uiterlijk", it); return }
+        fun rest() = runCatching {
+            for (u in entries) if (u != this) pm.setComponentEnabledSetting(u.component(c), PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP)
         }.onFailure { Log.w("Fotos", "uiterlijk", it) }
+        if (activity == null) { rest(); return }
+        val i = android.content.Intent(android.content.Intent.ACTION_MAIN).setComponent(component(c))
+            .addCategory(android.content.Intent.CATEGORY_LEANBACK_LAUNCHER)
+            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+        // het profiel van een eigen launcher meenemen (per profiel een eigen account)
+        activity.intent?.getStringExtra("kijker")?.let { i.putExtra("kijker", it) }
+        // eerst de oude taak weg (anders vindt Android die terug: MainActivity is singleTask), dan direct de nieuwe:
+        // de activity staat nog vooraan, dus het starten mag (geen start vanuit de achtergrond)
+        activity.finishAndRemoveTask()
+        val gestart = runCatching { activity.startActivity(i) }.onFailure { Log.w("Fotos", "uiterlijk: herstart mislukt", it) }.isSuccess
+        // de oude pas uitzetten als de taak al op de nieuwe alias draait
+        if (gestart) android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ rest() }, 1500) else rest()
     }
 }

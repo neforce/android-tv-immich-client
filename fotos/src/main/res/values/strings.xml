@@ -607,6 +607,7 @@
     <string-array name="wat_nieuw">
         <item>Voice search has its own listening screen: it now also works when the TV\'s system voice window refuses (as on the NVIDIA SHIELD). The app still records, stores and sends no audio itself</item>
         <item>New setting Appearance → Keyboard: ABC, QWERTY, or the TV\'s own keyboard (accents, cursor) for search and filters</item>
+        <item>Changing the app name and icon no longer closes the app: it reopens under the new name, back in Settings</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->

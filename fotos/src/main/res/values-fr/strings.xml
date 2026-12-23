@@ -601,6 +601,7 @@
     <string-array name="wat_nieuw">
         <item>La recherche vocale a sa propre fenêtre d\'écoute : elle fonctionne aussi quand la fenêtre vocale du téléviseur refuse (comme sur la NVIDIA SHIELD). L\'appli n\'enregistre, ne conserve et n\'envoie toujours aucun son</item>
         <item>Nouveau réglage Apparence → Clavier : ABC, QWERTY ou le clavier du téléviseur (accents, curseur) pour la recherche et les filtres</item>
+        <item>Changer le nom et l\'icône ne ferme plus l\'appli : elle se rouvre sous le nouveau nom, dans les réglages</item>
     </string-array>
 
     <!-- Sign in on the TV itself (issue #9) -->

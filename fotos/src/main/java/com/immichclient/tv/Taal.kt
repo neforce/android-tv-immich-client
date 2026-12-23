@@ -43,6 +43,8 @@ object Taal {
     @Volatile var herstartSectie: Sectie? = null
     /** Na die herstart de focus op deze regel zetten ("taal", "datum", "klok"; de lijst staat nog op dezelfde plek, zie InstellingenScherm). */
     @Volatile var focusRegel: String? = null
+    /** scrollpositie van Instellingen bij een herstart in een nieuwe activity (naam en icoon wisselen), anders null */
+    @Volatile var herstartScroll: Pair<Int, Int>? = null
     val locale: Locale get() = Locale.forLanguageTag(code)
 
     /** Applicatiecontext in de gekozen taal, voor strings buiten Compose. */
